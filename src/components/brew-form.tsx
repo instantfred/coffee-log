@@ -4,6 +4,7 @@ import { Coffee, LoaderCircle, Minus, Plus } from "lucide-react";
 import { BrewRating } from "@/components/brew-rating";
 import { BrewDateInput } from "@/components/brew-date-input";
 import { MethodPicker } from "@/components/method-picker";
+import { SavedRecipesSlider } from "@/components/saved-recipes-slider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
@@ -21,6 +22,10 @@ import {
   DEFAULT_STARTER_METHODS,
   isMethodKey,
 } from "@/lib/favorite-methods";
+import {
+  filterMatchingRecipesForDraft,
+  type SavedRecipe,
+} from "@/lib/favorite-recipes";
 import {
   computeWaterFromRatio,
   formatPresetLabel,
@@ -57,6 +62,8 @@ export function BrewForm({
   grinders,
   favoriteMethods,
   defaultMethod,
+  savedRecipes = [],
+  initialAppliedRecipeId = null,
   action = createBrew,
   brew,
   recipe,
@@ -65,6 +72,8 @@ export function BrewForm({
   grinders: Grinder[];
   favoriteMethods?: MethodKey[];
   defaultMethod?: MethodKey;
+  savedRecipes?: SavedRecipe[];
+  initialAppliedRecipeId?: string | null;
   action?: BrewAction;
   brew?: Brew;
   recipe?: BrewRecipe;
@@ -79,10 +88,23 @@ export function BrewForm({
   const initialMethod: MethodKey = isMethodKey(initial?.method)
     ? initial.method
     : (defaultMethod ?? resolvedFavorites[0] ?? "v60");
+  const totalTime = initial?.total_time_seconds ?? null;
+
   const [state, formAction] = useActionState<BrewFormState, FormData>(action, {});
   const [method, setMethod] = useState<MethodKey>(initialMethod);
+  const [coffeeId, setCoffeeId] = useState<string>(initial?.coffee_id ?? "");
   const [dose, setDose] = useState(str(initial?.dose_g));
   const [water, setWater] = useState(str(initial?.water_g));
+  const [waterTemp, setWaterTemp] = useState(str(initial?.water_temp_c));
+  const [timeMinutes, setTimeMinutes] = useState(
+    totalTime != null ? String(Math.floor(totalTime / 60)) : "",
+  );
+  const [timeSeconds, setTimeSeconds] = useState(
+    totalTime != null ? String(totalTime % 60) : "",
+  );
+  const [appliedRecipeId, setAppliedRecipeId] = useState<string | null>(
+    initialAppliedRecipeId,
+  );
 
   const initialRatio = computeRatio(
     Number(initial?.dose_g),
@@ -101,6 +123,13 @@ export function BrewForm({
   );
 
   const [grinderId, setGrinderId] = useState(initial?.grinder_id ?? "");
+  const [grindClicks, setGrindClicks] = useState(str(initial?.grind_clicks));
+  const [grindSize, setGrindSize] = useState<string>(
+    initial?.grind_size ?? METHODS_BY_KEY[initialMethod].grindHint,
+  );
+  const [grindSizeCustomized, setGrindSizeCustomized] = useState<boolean>(
+    initial?.grind_size != null,
+  );
   const grinder = grinders.find((g) => g.id === grinderId);
   // Existing recipes retain their original adjustment system after a grinder is edited.
   const grindType = brew?.grinder_id && grinderId === brew.grinder_id
@@ -113,9 +142,16 @@ export function BrewForm({
     Number.isFinite(activeRatio) && activeRatio > 0 ? activeRatio : ratio;
   const presets = getMethodRatioPresets(method);
   const hint = METHODS_BY_KEY[method];
+  const matchingRecipes = !isEdit
+    ? filterMatchingRecipesForDraft(savedRecipes, method, coffeeId)
+    : [];
 
   function handleMethodChange(nextMethod: MethodKey) {
     setMethod(nextMethod);
+    setAppliedRecipeId(null);
+    if (!isEdit && !grindSizeCustomized) {
+      setGrindSize(METHODS_BY_KEY[nextMethod].grindHint);
+    }
     if (!isEdit && !ratioCustomized) {
       const nextDefault = getDefaultTargetRatio(nextMethod);
       setRatioText(formatRatioInput(nextDefault));
@@ -123,6 +159,43 @@ export function BrewForm({
       const computedWater = computeWaterFromRatio(Number(dose), nextDefault);
       if (computedWater != null) setWater(String(computedWater));
     }
+  }
+
+  function handleGrinderChange(nextGrinderId: string) {
+    setGrinderId(nextGrinderId);
+    setAppliedRecipeId(null);
+    if (nextGrinderId !== grinderId) {
+      setGrindClicks("");
+    }
+  }
+
+  function applySavedRecipe(r: SavedRecipe) {
+    setAppliedRecipeId(r.id);
+    if (isMethodKey(r.method)) {
+      setMethod(r.method);
+    }
+    if (!coffeeId && r.coffee_available && r.coffee_id) {
+      setCoffeeId(r.coffee_id);
+    }
+    setDose(str(r.dose_g));
+    setWater(str(r.water_g));
+    const rRatio = computeRatio(Number(r.dose_g), Number(r.water_g));
+    if (rRatio != null) {
+      setRatioText(formatRatioInput(rRatio));
+      setSyncMode("ratio");
+      setRatioCustomized(true);
+    }
+    setWaterTemp(str(r.water_temp_c));
+    setGrinderId(r.grinder_id ?? "");
+    setGrindClicks(str(r.grind_clicks));
+    const nextHint = isMethodKey(r.method)
+      ? METHODS_BY_KEY[r.method].grindHint
+      : hint.grindHint;
+    setGrindSize(r.grind_size ?? nextHint);
+    setGrindSizeCustomized(r.grind_size != null);
+    const t = r.total_time_seconds;
+    setTimeMinutes(t != null ? String(Math.floor(t / 60)) : "");
+    setTimeSeconds(t != null ? String(t % 60) : "");
   }
 
   function applyTargetRatio(nextRatio: number) {
@@ -177,10 +250,6 @@ export function BrewForm({
     if (nextRatio != null) setRatioText(formatRatioInput(nextRatio));
   }
 
-  const totalTime = initial?.total_time_seconds ?? null;
-  const initMinutes = totalTime != null ? Math.floor(totalTime / 60) : "";
-  const initSeconds = totalTime != null ? totalTime % 60 : "";
-
   return (
     <form action={formAction} className="flex flex-col gap-5">
       {isEdit && <input type="hidden" name="id" value={brew.id} />}
@@ -194,7 +263,15 @@ export function BrewForm({
         />
 
         <Field label="Café" htmlFor="coffee_id" hint="Opcional — elige de tu biblioteca.">
-          <Select id="coffee_id" name="coffee_id" defaultValue={initial?.coffee_id ?? ""}>
+          <Select
+            id="coffee_id"
+            name="coffee_id"
+            value={coffeeId}
+            onChange={(e) => {
+              setCoffeeId(e.target.value);
+              setAppliedRecipeId(null);
+            }}
+          >
             <option value="">— Sin asignar —</option>
             {coffees.map((c) => (
               <option key={c.id} value={c.id}>
@@ -205,6 +282,16 @@ export function BrewForm({
             ))}
           </Select>
         </Field>
+
+        {matchingRecipes.length > 0 && (
+          <SavedRecipesSlider
+            key={`${method}-${coffeeId}`}
+            recipes={matchingRecipes}
+            appliedId={appliedRecipeId}
+            showCoffeeName={!coffeeId}
+            onApply={applySavedRecipe}
+          />
+        )}
 
         <Field label="Fecha y hora" htmlFor="brewed_at">
           <BrewDateInput brewedAt={brew?.brewed_at} />
@@ -292,7 +379,7 @@ export function BrewForm({
 
         <div className="mb-4 flex flex-col gap-2">
           <Field label="Moledor" htmlFor="grinder_id">
-            <Select id="grinder_id" name="grinder_id" value={grinderId} onChange={(e) => setGrinderId(e.target.value)}>
+            <Select id="grinder_id" name="grinder_id" value={grinderId} onChange={(e) => handleGrinderChange(e.target.value)}>
               <option value="">— Sin asignar (molienda general) —</option>
               {grinders.map((g) => {
                 const historical = g.id === brew?.grinder_id;
@@ -363,20 +450,36 @@ export function BrewForm({
               inputMode="decimal"
               step="0.5"
               placeholder="93"
-              defaultValue={str(initial?.water_temp_c)}
+              value={waterTemp}
+              onChange={(e) => setWaterTemp(e.target.value)}
             />
           </Field>
           {grindType === "clicks" ? (
             <Field key={`clicks-${grinderId}`} className="reveal" label="Molienda (clics)" htmlFor="grind_clicks" hint="Cantidad de clics desde cero.">
-              <Input key={grinderId} id="grind_clicks" name="grind_clicks" type="number" inputMode="numeric" min="0" max="2147483647" step="1" required defaultValue={grinderId === initial?.grinder_id ? str(initial?.grind_clicks) : ""} placeholder="24" />
+              <Input
+                id="grind_clicks"
+                name="grind_clicks"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max="2147483647"
+                step="1"
+                required
+                value={grindClicks}
+                onChange={(e) => setGrindClicks(e.target.value)}
+                placeholder="24"
+              />
             </Field>
           ) : (
             <Field key={`general-${grinderId}`} className="reveal" label="Molienda" htmlFor="grind_size" hint={hint.grindHint}>
               <Select
-                key={grinderId}
                 id="grind_size"
                 name="grind_size"
-                defaultValue={initial?.grind_size ?? hint.grindHint}
+                value={grindSize}
+                onChange={(e) => {
+                  setGrindSize(e.target.value);
+                  setGrindSizeCustomized(true);
+                }}
               >
                 <option value="">—</option>
                 {GRIND_SIZES.map((g) => (
@@ -399,7 +502,8 @@ export function BrewForm({
                 min="0"
                 placeholder="min"
                 aria-label="Minutos"
-                defaultValue={initMinutes}
+                value={timeMinutes}
+                onChange={(e) => setTimeMinutes(e.target.value)}
               />
               <span className="text-muted">:</span>
               <Input
@@ -410,7 +514,8 @@ export function BrewForm({
                 max="59"
                 placeholder="seg"
                 aria-label="Segundos"
-                defaultValue={initSeconds}
+                value={timeSeconds}
+                onChange={(e) => setTimeSeconds(e.target.value)}
               />
             </div>
           </Field>

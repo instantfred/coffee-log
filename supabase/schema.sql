@@ -91,3 +91,17 @@ create index if not exists brews_grinder_idx on public.brews (grinder_id);
 
 -- Removing a grinder hides it from new brews while preserving historical references.
 alter table public.grinders add column if not exists archived boolean not null default false;
+
+-- Favorite brews consolidated as reusable recipes (multiple allowed per coffee + method).
+alter table public.brews
+  add column if not exists is_favorite boolean not null default false,
+  add column if not exists recipe_label text;
+
+alter table public.brews drop constraint if exists brews_recipe_label_length_check;
+alter table public.brews add constraint brews_recipe_label_length_check check (
+  recipe_label is null or char_length(recipe_label) <= 60
+);
+
+create index if not exists brews_user_favorites_idx
+  on public.brews (user_id, brewed_at desc)
+  where is_favorite = true;

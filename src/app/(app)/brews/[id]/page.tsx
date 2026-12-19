@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteBrew } from "@/app/(app)/brews/actions";
 import { SaveCelebration } from "@/components/save-celebration";
+import { FavoriteRecipeToggle } from "@/components/favorite-recipe-toggle";
 import { QuickBrewRating } from "@/components/quick-brew-rating";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { MethodIcon } from "@/components/method-icon";
@@ -22,7 +23,11 @@ export default async function BrewDetailPage({ params, searchParams }: {
   const { id } = await params;
   const { saved } = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.from("brews").select("*, coffee:coffees(id, name, roaster, process)").eq("id", id).maybeSingle();
+  const { data } = await supabase
+    .from("brews")
+    .select("*, coffee:coffees(id, name, roaster, process)")
+    .eq("id", id)
+    .maybeSingle();
   if (!data) notFound();
   const brew = data as unknown as BrewWithCoffee;
   const flavors = brew.flavor_notes?.split(/[,;·\n]/).map((note) => note.trim()).filter(Boolean) ?? [];
@@ -51,6 +56,11 @@ export default async function BrewDetailPage({ params, searchParams }: {
         </h2>
         {brew.coffee?.roaster && <p className="mt-2 text-sm text-[#edcbb4]">{brew.coffee.roaster}</p>}
         <p className="mt-5 border-t border-white/15 pt-4 text-xs text-[#edcbb4]">{format(wallDate(brew.brewed_at), "EEEE d 'de' MMMM, HH:mm", { locale: es })}</p>
+        <FavoriteRecipeToggle
+          brewId={brew.id}
+          initialFavorite={Boolean(brew.is_favorite)}
+          initialLabel={brew.recipe_label ?? ""}
+        />
       </section>
 
       <Card className="reveal">

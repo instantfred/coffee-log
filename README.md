@@ -93,3 +93,10 @@ una preparación histórica, su moledor eliminado aparece solo en ese registro.
 
 Para habilitar la edición y eliminación en una base existente, aplica también
 `supabase/migrations/0004_archive_grinders.sql` después de la migración 0003.
+
+## Recetas favoritas y filtros
+
+En **Registros** puedes buscar sin acentos, filtrar por método, café o calificación y marcar cualquier preparación (o varias distintas para un mismo café) como **receta favorita** con una etiqueta opcional. Al iniciar una **Nueva preparación**, un carrusel muestra tus recetas guardadas para esa combinación.
+
+Para una base de datos existente, ejecuta
+`supabase/migrations/0005_favorite_recipes.sql` en el SQL Editor de Supabase.

@@ -45,6 +45,8 @@ export interface Brew {
   satisfaction: number | null; // 1–5
   flavor_notes: string | null;
   comments: string | null;
+  is_favorite: boolean;
+  recipe_label: string | null;
   created_at: string;
 }
 
