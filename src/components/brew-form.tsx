@@ -3,7 +3,7 @@
 import { Coffee, LoaderCircle } from "lucide-react";
 import { BrewRating } from "@/components/brew-rating";
 import { BrewDateInput } from "@/components/brew-date-input";
-import { MethodIcon } from "@/components/method-icon";
+import { MethodPicker } from "@/components/method-picker";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
@@ -12,13 +12,16 @@ import { createBrew, type BrewFormState } from "@/app/(app)/brews/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import {
-  BREW_METHODS,
   computeRatio,
   formatRatio,
   GRIND_SIZES,
   METHODS_BY_KEY,
   type MethodKey,
 } from "@/lib/domain";
+import {
+  DEFAULT_STARTER_METHODS,
+  isMethodKey,
+} from "@/lib/favorite-methods";
 import type { BrewRecipe } from "@/lib/brew-recipe";
 import type { Brew, Grinder } from "@/lib/types";
 
@@ -44,12 +47,16 @@ function SubmitButton({ isEdit }: { isEdit: boolean }) {
 export function BrewForm({
   coffees,
   grinders,
+  favoriteMethods,
+  defaultMethod,
   action = createBrew,
   brew,
   recipe,
 }: {
   coffees: CoffeeOption[];
   grinders: Grinder[];
+  favoriteMethods?: MethodKey[];
+  defaultMethod?: MethodKey;
   action?: BrewAction;
   brew?: Brew;
   recipe?: BrewRecipe;
@@ -57,9 +64,15 @@ export function BrewForm({
   const router = useRouter();
   const isEdit = !!brew;
   const initial = brew ?? recipe;
+  const resolvedFavorites =
+    favoriteMethods && favoriteMethods.length > 0
+      ? favoriteMethods
+      : DEFAULT_STARTER_METHODS;
   const [state, formAction] = useActionState<BrewFormState, FormData>(action, {});
   const [method, setMethod] = useState<MethodKey>(
-    (initial?.method as MethodKey) ?? "v60",
+    isMethodKey(initial?.method)
+      ? initial.method
+      : (defaultMethod ?? resolvedFavorites[0] ?? "v60"),
   );
   const [dose, setDose] = useState(str(initial?.dose_g));
   const [water, setWater] = useState(str(initial?.water_g));
@@ -83,16 +96,12 @@ export function BrewForm({
       {isEdit && <input type="hidden" name="id" value={brew.id} />}
 
       <section className="flex flex-col gap-4">
-        <fieldset>
-          <legend className="mb-3 text-sm font-medium">¿Cómo lo vas a preparar?</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {BREW_METHODS.map((m) => <label key={m.key} className="selection-tile flex min-h-20 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-1 py-3 text-center text-xs text-muted">
-              <input className="sr-only" type="radio" name="method" value={m.key} checked={method === m.key} onChange={() => setMethod(m.key)} />
-              <MethodIcon method={m.key} />
-              <span className="font-medium">{m.name}</span>
-            </label>)}
-          </div>
-        </fieldset>
+        <MethodPicker
+          value={method}
+          onChange={setMethod}
+          initialFavorites={resolvedFavorites}
+          preserveNonFavoriteSelection={isEdit}
+        />
 
         <Field label="Café" htmlFor="coffee_id" hint="Opcional — elige de tu biblioteca.">
           <Select id="coffee_id" name="coffee_id" defaultValue={initial?.coffee_id ?? ""}>

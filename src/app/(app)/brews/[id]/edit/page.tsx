@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { updateBrew } from "@/app/(app)/brews/actions";
 import { BrewForm } from "@/components/brew-form";
 import { PageHeader } from "@/components/page-header";
+import { loadFavoriteMethods } from "@/lib/load-favorite-methods";
 import { createClient } from "@/lib/supabase/server";
 import type { Brew } from "@/lib/types";
 
@@ -30,19 +31,34 @@ export default async function EditBrewPage({
   coffeeQuery = brew.coffee_id
     ? coffeeQuery.or(`finished.eq.false,id.eq.${brew.coffee_id}`)
     : coffeeQuery.eq("finished", false);
-  const { data: coffees } = await coffeeQuery;
 
   let grinderQuery = supabase.from("grinders").select("*").order("name");
   grinderQuery = brew.grinder_id
     ? grinderQuery.or(`archived.eq.false,id.eq.${brew.grinder_id}`)
     : grinderQuery.eq("archived", false);
-  const { data: grinders, error: grinderError } = await grinderQuery;
+
+  const [
+    { data: coffees },
+    { data: grinders, error: grinderError },
+    equipment,
+  ] = await Promise.all([
+    coffeeQuery,
+    grinderQuery,
+    loadFavoriteMethods(supabase),
+  ]);
   if (grinderError) throw new Error("No se pudieron cargar los moledores. Verifica la migración de la base de datos.");
 
   return (
     <>
       <PageHeader title="Editar preparación" backHref={`/brews/${id}`} />
-      <BrewForm grinders={grinders ?? []} coffees={coffees ?? []} action={updateBrew} brew={brew as Brew} />
+      <BrewForm
+        grinders={grinders ?? []}
+        coffees={coffees ?? []}
+        favoriteMethods={equipment.methods}
+        defaultMethod={equipment.defaultMethod}
+        action={updateBrew}
+        brew={brew as Brew}
+      />
     </>
   );
 }

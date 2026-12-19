@@ -50,7 +50,7 @@ function NavLink({
   icon: typeof Home;
   pathname: string;
 }) {
-  const active = href === "/" ? pathname === "/" : (href === "/library" ? ["/library", "/coffees", "/grinders"].some((path) => pathname.startsWith(path)) : pathname.startsWith(href));
+  const active = href === "/" ? pathname === "/" : (href === "/library" ? ["/library", "/coffees", "/grinders", "/methods"].some((path) => pathname.startsWith(path)) : pathname.startsWith(href));
   return (
     <Link
       href={href}
