@@ -1,10 +1,11 @@
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { ArrowRight, Clock3, Pencil, Repeat2, Settings2, Star, Thermometer } from "lucide-react";
+import { ArrowRight, Clock3, Pencil, Repeat2, Settings2, Thermometer } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteBrew } from "@/app/(app)/brews/actions";
 import { SaveCelebration } from "@/components/save-celebration";
+import { QuickBrewRating } from "@/components/quick-brew-rating";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { MethodIcon } from "@/components/method-icon";
 import { PageHeader } from "@/components/page-header";
@@ -33,15 +34,18 @@ export default async function BrewDetailPage({ params, searchParams }: {
     } />
     <div className="flex flex-col gap-4">
       <section className="ritual-hero reveal rounded-[2rem] p-6 text-[#fff8ee]">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-[#edcbb4]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 bg-white/10"><MethodIcon method={brew.method} /></span>
-            {methodName(brew.method)}
-          </div>
-          <div className="shrink-0 rounded-2xl border border-white/15 bg-white/10 px-3 py-2">
-            {brew.rating != null ? <div className="flex items-center gap-1.5"><Star aria-hidden="true" className="h-3.5 w-3.5 text-[#edcbb4]" fill="currentColor" /><span className="text-2xl font-semibold">{brew.rating}<span className="ml-0.5 text-xs font-normal text-[#edcbb4]">/10</span></span><span className="sr-only">Calificación</span></div> : <span className="text-xs text-[#edcbb4]">Sin calificar</span>}
-          </div>
-        </div>
+        <QuickBrewRating
+          brewId={brew.id}
+          initialRating={brew.rating}
+          leading={
+            <div className="flex items-center gap-2 text-sm text-[#edcbb4]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
+                <MethodIcon method={brew.method} />
+              </span>
+              {methodName(brew.method)}
+            </div>
+          }
+        />
         <h2 className="mt-6 break-words text-3xl font-semibold leading-tight tracking-tight">
           {brew.coffee ? <Link href={`/coffees/${brew.coffee.id}`} className="decoration-white/40 underline-offset-4 hover:underline">{brew.coffee.name}</Link> : "Café sin asignar"}
         </h2>

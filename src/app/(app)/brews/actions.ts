@@ -163,3 +163,47 @@ export async function deleteBrew(formData: FormData) {
   revalidatePath("/");
   redirect("/brews");
 }
+
+const quickRatingSchema = z.object({
+  id: z.string().trim().min(1, "Falta el identificador de la preparación."),
+  rating: z
+    .number()
+    .int("Elige una nota entera del 1 al 10.")
+    .min(1, "La calificación mínima es 1.")
+    .max(10, "La calificación máxima es 10.")
+    .nullable(),
+});
+
+export async function rateBrew(
+  id: string,
+  rating: number | null,
+): Promise<BrewFormState> {
+  const parsed = quickRatingSchema.safeParse({ id, rating });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Calificación inválida." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data, error } = await supabase
+    .from("brews")
+    .update({ rating: parsed.data.rating })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { error: "No se pudo guardar la calificación. Intenta de nuevo." };
+  }
+
+  revalidatePath(`/brews/${parsed.data.id}`);
+  revalidatePath("/brews");
+  revalidatePath("/analisis");
+  revalidatePath("/");
+  return {};
+}
