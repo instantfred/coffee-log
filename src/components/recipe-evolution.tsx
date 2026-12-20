@@ -56,7 +56,7 @@ export function RecipeEvolution({ groups }: { groups: RecipeGroup[] }) {
                       className={
                         "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold " +
                         (a.isBest
-                          ? "bg-accent text-accent-foreground"
+                          ? "gradient-accent text-accent-foreground shadow-2xs"
                           : "bg-surface-muted text-muted")
                       }
                     >

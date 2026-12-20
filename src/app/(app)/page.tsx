@@ -5,6 +5,7 @@ import { RitualCup } from "@/components/ritual-cup";
 import { BrewRow } from "@/components/brew-row";
 import { EmptyState } from "@/components/empty-state";
 import { Logo } from "@/components/logo";
+import { ThemeQuickSwitch } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { methodName } from "@/lib/domain";
@@ -74,26 +75,31 @@ export default async function HomePage() {
 
   return (
     <>
-      <header className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="gradient-coffee flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-[var(--shadow-soft)]">
+      <header className="mb-6 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="gradient-coffee flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-primary-foreground shadow-[var(--shadow-soft)]">
             <Logo className="h-6 w-6" />
           </div>
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight">Coffee Log</h1>
-            <p className="text-xs text-muted">Tu diario de café</p>
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-semibold tracking-tight">
+              Coffee Log
+            </h1>
+            <p className="truncate text-xs text-muted">Tu diario de café</p>
           </div>
         </div>
-        <form action={signOut}>
-          <button
-            type="submit"
-            aria-label="Cerrar sesión"
-            title="Cerrar sesión"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-transparent text-muted transition-colors hover:border-border hover:bg-surface/80 hover:text-foreground"
-          >
-            <LogOut className="h-4.5 w-4.5" />
-          </button>
-        </form>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <ThemeQuickSwitch />
+          <form action={signOut}>
+            <button
+              type="submit"
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-transparent text-muted transition-colors hover:border-border hover:bg-surface/80 hover:text-foreground"
+            >
+              <LogOut className="h-4.5 w-4.5" />
+            </button>
+          </form>
+        </div>
       </header>
 
       <section className="ritual-hero ritual-invitation reveal mb-6 rounded-[2rem] p-5 text-[#fff8ee] min-[400px]:p-6">
@@ -126,7 +132,7 @@ export default async function HomePage() {
           <Button
             asChild
             variant="outline"
-            className="ritual-cta w-full justify-between border-[#fff4df]/70 bg-[#fff1da] text-[#48291d] shadow-[0_4px_16px_#160c0a30] hover:border-white hover:bg-white"
+            className="ritual-cta w-full justify-between"
           >
             <Link href="/brews/new">
               <span className="flex items-center gap-2">

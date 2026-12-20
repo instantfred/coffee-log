@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { type AuthState } from "@/app/auth/actions";
 import { Logo } from "@/components/logo";
+import { ThemeQuickSwitch } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 
@@ -29,8 +30,11 @@ export function AuthForm({
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
+      <div className="mb-6 flex justify-center">
+        <ThemeQuickSwitch />
+      </div>
       <div className="mb-8 flex flex-col items-center text-center">
-        <div className="gradient-coffee mb-4 flex h-20 w-20 items-center justify-center rounded-[1.75rem] text-white shadow-[var(--shadow-soft)]">
+        <div className="gradient-coffee mb-4 flex h-20 w-20 items-center justify-center rounded-[1.75rem] text-primary-foreground shadow-[var(--shadow-soft)]">
           <Logo className="h-10 w-10" />
         </div>
         <h1 className="text-3xl font-semibold tracking-tight">Coffee Log</h1>

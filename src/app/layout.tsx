@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { ThemeSync } from "@/components/theme-switcher";
+import { buildThemeInitScript, THEME_META_COLORS } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -10,6 +12,8 @@ const newsreader = Newsreader({
   subsets: ["latin"],
   style: ["normal", "italic"],
 });
+
+const THEME_INIT_SCRIPT = buildThemeInitScript();
 
 export const metadata: Metadata = {
   title: "Coffee Log — tu diario de café",
@@ -22,7 +26,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7a4a26",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_META_COLORS.latte },
+    { media: "(prefers-color-scheme: dark)", color: THEME_META_COLORS["cold-brew"] },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -33,9 +40,17 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      data-theme="latte"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
+      </head>
       <body className="min-h-full">
+        <ThemeSync />
         {children}
         <ServiceWorkerRegister />
       </body>

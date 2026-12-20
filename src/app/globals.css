@@ -38,6 +38,48 @@
   --bg-canvas:
     radial-gradient(ellipse 90% 55% at 50% -10%, rgba(210, 152, 104, 0.14), transparent 70%),
     linear-gradient(180deg, #fcfaf6 0%, #f3eadf 54%, #e9dccb 100%);
+  --gradient-coffee: linear-gradient(145deg, #8c5933 0%, #3d2515 100%);
+  --gradient-accent: linear-gradient(145deg, #ca7c59 0%, #9a4832 100%);
+  --brew-stripe: #b96e50;
+  --dialog-backdrop: rgba(24, 16, 12, 0.45);
+}
+
+/* Cold Brew — dark specialty coffee theme inspired by cold extraction over amber light */
+:root[data-theme="cold-brew"] {
+  color-scheme: dark;
+  --color-background: #120e0c;
+  --color-surface: #1d1613;
+  --color-surface-elevated: #251c18;
+  --color-surface-muted: #281f1a;
+  --color-tint: #34241b;
+  --color-foreground: #f4ebe1;
+  --color-muted: #ab988a;
+  --color-border: #342822;
+  --color-border-strong: #855e43;
+
+  --color-primary: #e2b487;
+  --color-primary-foreground: #1c120c;
+  --color-accent: #e5855b;
+  --color-accent-foreground: #fff9f4;
+  --color-espresso: #0d0907;
+
+  --color-good: #58c989;
+  --color-good-soft: #16291f;
+  --color-mid: #e6a644;
+  --color-bad: #eb6f56;
+
+  --shadow-card: inset 0 1px 0 rgba(255, 236, 216, 0.055), 0 2px 6px rgba(0, 0, 0, 0.35), 0 14px 32px -16px rgba(0, 0, 0, 0.68);
+  --shadow-card-hover: inset 0 1px 0 rgba(255, 236, 216, 0.09), 0 16px 34px -14px rgba(0, 0, 0, 0.8);
+  --shadow-soft: inset 0 1px 0 rgba(255, 236, 216, 0.16), 0 12px 30px -12px rgba(0, 0, 0, 0.72);
+  --shadow-field: inset 0 1px 2px rgba(0, 0, 0, 0.34);
+
+  --bg-canvas:
+    radial-gradient(ellipse 95% 55% at 50% -10%, rgba(214, 138, 82, 0.15), transparent 68%),
+    linear-gradient(180deg, #17120f 0%, #120e0c 55%, #0c0908 100%);
+  --gradient-coffee: linear-gradient(145deg, #ecc297 0%, #c68854 100%);
+  --gradient-accent: linear-gradient(145deg, #d8744a 0%, #9f4528 100%);
+  --brew-stripe: #e5855b;
+  --dialog-backdrop: rgba(6, 4, 3, 0.7);
 }
 
 @layer base {
@@ -71,13 +113,13 @@
 
 @layer components {
   .gradient-coffee {
-    background-image: linear-gradient(145deg, #8c5933 0%, #3d2515 100%);
+    background-image: var(--gradient-coffee);
   }
   .gradient-accent {
-    background-image: linear-gradient(145deg, #ca7c59 0%, #9a4832 100%);
+    background-image: var(--gradient-accent);
   }
   .text-gradient-coffee {
-    background-image: linear-gradient(92deg, #6d3f20 0%, #b06f16 100%);
+    background-image: linear-gradient(92deg, var(--color-primary) 0%, var(--color-accent) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -94,6 +136,13 @@
       radial-gradient(ellipse at 100% 0%, #bd7857 0%, transparent 60%),
       linear-gradient(135deg, #533224, #2c1b17);
     box-shadow: inset 0 1px 0 rgba(255, 232, 198, 0.16), 0 18px 42px -22px rgba(68, 38, 25, 0.6);
+  }
+  :root[data-theme="cold-brew"] .ritual-hero {
+    border: 1px solid rgba(226, 180, 135, 0.22);
+    background:
+      radial-gradient(ellipse at 92% 10%, rgba(218, 134, 76, 0.28) 0%, transparent 58%),
+      linear-gradient(135deg, #2b1b14 0%, #1a110e 58%, #130c0a 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 232, 202, 0.12), 0 22px 46px -22px rgba(0, 0, 0, 0.85);
   }
   .ritual-hero::before {
     content: "";
@@ -129,7 +178,7 @@
   }
 
   .brew-card {
-    border-left: 3px solid #b96e50;
+    border-left: 3px solid var(--brew-stripe);
   }
 
   .reveal,
@@ -198,7 +247,7 @@
     animation: dialog-rise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   dialog.confirm-dialog::backdrop {
-    background: rgba(24, 16, 12, 0.45);
+    background: var(--dialog-backdrop);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
     animation: backdrop-fade 180ms ease-out both;
@@ -285,6 +334,33 @@
     radial-gradient(ellipse at 85% 40%, #bc815440 0%, transparent 58%),
     linear-gradient(125deg, #563629 0%, #39251e 55%, #231916 100%);
   box-shadow: inset 0 1px 0 #ffe4bd24, 0 18px 36px -20px #3b2018b0;
+}
+:root[data-theme="cold-brew"] .ritual-invitation {
+  border: 1px solid rgba(226, 180, 135, 0.22);
+  background:
+    radial-gradient(ellipse at 85% 38%, rgba(218, 134, 76, 0.24) 0%, transparent 58%),
+    linear-gradient(125deg, #2d1c15 0%, #1c130f 55%, #120c0a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 189, 0.14), 0 22px 44px -22px rgba(0, 0, 0, 0.85);
+}
+.ritual-cta {
+  border-color: rgba(255, 244, 223, 0.72);
+  background-color: #fff1da;
+  color: #48291d;
+  box-shadow: 0 4px 16px rgba(22, 12, 10, 0.2);
+}
+.ritual-cta:hover {
+  border-color: #ffffff;
+  background-color: #ffffff;
+}
+:root[data-theme="cold-brew"] .ritual-cta {
+  border-color: rgba(243, 207, 159, 0.55);
+  background-color: #eccda7;
+  color: #23130c;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+:root[data-theme="cold-brew"] .ritual-cta:hover {
+  border-color: #f5dbb9;
+  background-color: #f5dbb9;
 }
 .ritual-glow {
   position: absolute;
