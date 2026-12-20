@@ -61,7 +61,7 @@ export function SavedRecipesSlider({
     <div
       role="region"
       aria-label="Recetas favoritas disponibles"
-      className="reveal rounded-2xl border border-primary/20 bg-[#f3e5d8]/55 p-3"
+      className="reveal rounded-2xl border border-primary/20 bg-tint/60 p-3 shadow-[var(--shadow-field)]"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
@@ -79,7 +79,7 @@ export function SavedRecipesSlider({
 
         {isMulti && (
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-xs text-muted">
+            <span className="font-mono text-xs text-muted tabular-nums">
               {clampedIndex + 1}/{recipes.length}
             </span>
             <button

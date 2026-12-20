@@ -299,7 +299,7 @@ export function BrewForm({
       </section>
 
       {/* Recipe */}
-      <section className="rounded-3xl border border-border bg-surface p-5">
+      <section className="rounded-3xl border border-border bg-surface p-5 shadow-[var(--shadow-card)]">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-foreground">Receta</h2>
@@ -318,10 +318,10 @@ export function BrewForm({
                     aria-pressed={isPresetActive}
                     onClick={() => applyTargetRatio(preset)}
                     className={cn(
-                      "cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-xs transition-all active:scale-95",
+                      "cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-xs tabular-nums transition-all active:scale-95",
                       isPresetActive
-                        ? "border-primary bg-[#f3e5d8] font-semibold text-primary"
-                        : "border-border bg-background/60 text-muted hover:border-[#c99b7a] hover:text-foreground",
+                        ? "border-primary bg-tint font-semibold text-primary"
+                        : "border-border bg-background/60 text-muted hover:border-border-strong hover:text-foreground",
                     )}
                   >
                     {formatPresetLabel(preset)}
@@ -342,7 +342,7 @@ export function BrewForm({
                 onClick={() =>
                   applyTargetRatio(stepTargetRatio(displayRatio, -1, method))
                 }
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface text-primary transition-all hover:border-[#c99b7a] active:scale-95"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface text-primary transition-all hover:border-border-strong active:scale-95"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -360,7 +360,7 @@ export function BrewForm({
                   onChange={(e) => handleRatioInputChange(e.target.value)}
                   onBlur={handleRatioBlur}
                   placeholder={formatRatioInput(getDefaultTargetRatio(method))}
-                  className="w-12 bg-transparent text-center font-mono text-base font-semibold text-accent focus:outline-none"
+                  className="w-12 bg-transparent text-center font-mono text-base font-semibold text-accent tabular-nums focus:outline-none"
                 />
               </div>
               <button
@@ -369,7 +369,7 @@ export function BrewForm({
                 onClick={() =>
                   applyTargetRatio(stepTargetRatio(displayRatio, 1, method))
                 }
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface text-primary transition-all hover:border-[#c99b7a] active:scale-95"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface text-primary transition-all hover:border-border-strong active:scale-95"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -431,7 +431,7 @@ export function BrewForm({
               className={cn(
                 syncMode === "ratio" &&
                   Number(water) > 0 &&
-                  "border-[#d9baa3] bg-[#fffaf4]",
+                  "border-border-strong bg-surface-elevated",
               )}
             />
             <p className="text-xs text-muted">

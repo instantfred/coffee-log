@@ -3,10 +3,13 @@
 @theme {
   --color-background: #f6f1ea;
   --color-surface: #ffffff;
+  --color-surface-elevated: #fffbf6;
   --color-surface-muted: #f2ece3;
+  --color-tint: #f3e5d8;
   --color-foreground: #2a211b;
   --color-muted: #75675c;
-  --color-border: #eae1d5;
+  --color-border: #e8ded1;
+  --color-border-strong: #cca283;
 
   --color-primary: #7a4a26;
   --color-primary-foreground: #fdf8f2;
@@ -15,15 +18,26 @@
   --color-espresso: #2a1a10;
 
   --color-good: #2f8f5b;
+  --color-good-soft: #eaf5ee;
   --color-mid: #c9821f;
   --color-bad: #c0492f;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 
   --radius: 1rem;
-  --shadow-card: 0 1px 2px rgba(42, 33, 27, 0.04), 0 8px 24px -12px rgba(42, 33, 27, 0.12);
-  --shadow-soft: 0 10px 30px -18px rgba(42, 26, 16, 0.45);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(42, 33, 27, 0.04), 0 10px 26px -14px rgba(42, 33, 27, 0.13);
+  --shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 30px -16px rgba(96, 56, 33, 0.24);
+  --shadow-soft: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 28px -14px rgba(42, 26, 16, 0.42);
+  --shadow-field: inset 0 1px 2px rgba(42, 33, 27, 0.035);
+}
+
+:root {
+  color-scheme: light;
+  --bg-canvas:
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(210, 152, 104, 0.14), transparent 70%),
+    linear-gradient(180deg, #fcfaf6 0%, #f3eadf 54%, #e9dccb 100%);
 }
 
 @layer base {
@@ -35,11 +49,15 @@
   }
   body {
     min-height: 100dvh;
-    background: linear-gradient(180deg, #fbf9f5 0%, #f1e8db 55%, #e7d9c6 100%) fixed;
+    background: var(--bg-canvas) fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background-color: var(--color-tint);
+    color: var(--color-primary);
   }
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
@@ -53,10 +71,10 @@
 
 @layer components {
   .gradient-coffee {
-    background-image: linear-gradient(145deg, #8a5732 0%, #3a2415 100%);
+    background-image: linear-gradient(145deg, #8c5933 0%, #3d2515 100%);
   }
   .gradient-accent {
-    background-image: linear-gradient(145deg, #c77956 0%, #9a4832 100%);
+    background-image: linear-gradient(145deg, #ca7c59 0%, #9a4832 100%);
   }
   .text-gradient-coffee {
     background-image: linear-gradient(92deg, #6d3f20 0%, #b06f16 100%);
@@ -66,14 +84,16 @@
   }
 }
 
-/* A little warmth and motion, with no animation required to use the app. */
+/* Warmth, tactile elevation, and subtle motion — never required to operate the app. */
 @layer components {
   .ritual-hero {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background: radial-gradient(ellipse at 100% 0%, #bd7857 0%, transparent 60%), linear-gradient(135deg, #533224, #2c1b17);
-    box-shadow: 0 16px 40px -20px #53322490;
+    background:
+      radial-gradient(ellipse at 100% 0%, #bd7857 0%, transparent 60%),
+      linear-gradient(135deg, #533224, #2c1b17);
+    box-shadow: inset 0 1px 0 rgba(255, 232, 198, 0.16), 0 18px 42px -22px rgba(68, 38, 25, 0.6);
   }
   .ritual-hero::before {
     content: "";
@@ -87,55 +107,184 @@
     top: -80px;
     box-shadow: 0 0 0 35px #f7debf08, 0 0 0 70px #f7debf06;
   }
+
   .interactive-card {
-    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease,
+      background-color 180ms ease;
   }
   .interactive-card:hover {
     transform: translateY(-2px);
-    border-color: #c99b7a;
-    box-shadow: 0 12px 28px -18px #70422b65;
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-card-hover);
   }
-  .interactive-card:active { transform: scale(.985); }
-  .interactive-card:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-  .brew-card { border-left: 3px solid #b96e50; }
-  .reveal, .stagger > * { animation: rise-in 420ms ease-out both; }
-  .stagger > :nth-child(2) { animation-delay: 45ms; }
-  .stagger > :nth-child(3) { animation-delay: 90ms; }
-  .stagger > :nth-child(4) { animation-delay: 135ms; }
-  .stagger > :nth-child(n+5) { animation-delay: 180ms; }
-  .steam { animation: steam-rise 3s ease-in-out infinite; transform-origin: center; }
-  .steam-late { animation-delay: -1.5s; }
-  .save-celebration { animation: rise-in 350ms ease-out both; }
-  .success-mark { animation: settle-in 450ms ease-out both; }
-  .selection-tile { transition: background-color 160ms, border-color 160ms, box-shadow 160ms, transform 160ms; }
-  .selection-tile:active { transform: scale(.96); }
-  .selection-tile:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  .interactive-card:active {
+    transform: scale(0.987);
+  }
+  .interactive-card:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .brew-card {
+    border-left: 3px solid #b96e50;
+  }
+
+  .reveal,
+  .stagger > * {
+    animation: rise-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .stagger > :nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+
+  .steam {
+    animation: steam-rise 3s ease-in-out infinite;
+    transform-origin: center;
+  }
+  .steam-late {
+    animation-delay: -1.5s;
+  }
+  .save-celebration {
+    animation: rise-in 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .success-mark {
+    animation: settle-in 450ms ease-out both;
+  }
+
+  .selection-tile {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease;
+  }
+  .selection-tile:active {
+    transform: scale(0.97);
+  }
+  .selection-tile:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Native accessible confirmation dialog */
+  dialog.confirm-dialog {
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    max-width: min(24rem, calc(100vw - 2rem));
+    width: 100%;
+    overflow: visible;
+  }
+  @media (max-width: 639px) {
+    dialog.confirm-dialog {
+      margin-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+  }
+  dialog.confirm-dialog[open] {
+    animation: dialog-rise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  dialog.confirm-dialog::backdrop {
+    background: rgba(24, 16, 12, 0.45);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    animation: backdrop-fade 180ms ease-out both;
+  }
 }
-@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes settle-in { 0% { transform: scale(.7); } 65% { transform: scale(1.08); } 100% { transform: scale(1); } }
-@keyframes steam-rise { 0%, 100% { opacity: .35; transform: translateY(3px); } 50% { opacity: .85; transform: translateY(-5px); } }
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes settle-in {
+  0% {
+    transform: scale(0.7);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes steam-rise {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(-5px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .interactive-card:hover, .interactive-card:active, .selection-tile:active { transform: none; }
+  .interactive-card:hover,
+  .interactive-card:active,
+  .selection-tile:active {
+    transform: none;
+  }
 }
 
 /* Selection states take precedence over the tiles' utility backgrounds. */
 .selection-tile:has(input:checked) {
   border-color: var(--color-primary);
-  background: #f3e5d8;
+  background: var(--color-tint);
   color: var(--color-primary);
   box-shadow: 0 0 0 1px var(--color-primary);
 }
-.interactive-card:hover { border-color: #c99b7a; }
 
 .ritual-invitation {
   border: 1px solid #e9c39c35;
-  background: radial-gradient(ellipse at 85% 40%, #bc815440 0%, transparent 58%), linear-gradient(125deg, #563629 0%, #39251e 55%, #231916 100%);
-  box-shadow: inset 0 1px 0 #ffe4bd20, 0 18px 35px -22px #3b2018b0;
+  background:
+    radial-gradient(ellipse at 85% 40%, #bc815440 0%, transparent 58%),
+    linear-gradient(125deg, #563629 0%, #39251e 55%, #231916 100%);
+  box-shadow: inset 0 1px 0 #ffe4bd24, 0 18px 36px -20px #3b2018b0;
 }
 .ritual-glow {
   position: absolute;
@@ -145,9 +294,18 @@
   background: #e9ad6650;
   filter: blur(25px);
 }
-.ritual-cup { transform: rotate(-8deg); transition: transform 450ms ease; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .ritual-invitation:hover .ritual-cup { transform: rotate(-3deg) translateY(-3px); }
-  .ritual-cta:hover svg:last-child { transform: translate(2px, -2px); }
+.ritual-cup {
+  transform: rotate(-8deg);
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.ritual-cta svg { transition: transform 180ms ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ritual-invitation:hover .ritual-cup {
+    transform: rotate(-3deg) translateY(-3px);
+  }
+  .ritual-cta:hover svg:last-child {
+    transform: translate(2px, -2px);
+  }
+}
+.ritual-cta svg {
+  transition: transform 180ms ease;
+}

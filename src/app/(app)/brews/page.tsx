@@ -58,7 +58,7 @@ export default async function BrewsPage({
 
       {brews.length === 0 ? (
         <EmptyState
-          emoji="📝"
+          icon="notebook"
           title="Aún no hay preparaciones"
           description="Registra tu primera taza para empezar a construir tu historial."
           actionLabel="Registrar preparación"

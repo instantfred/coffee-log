@@ -186,8 +186,8 @@ export function MethodPicker({
                   className={cn(
                     "selection-tile flex cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2.5 text-left text-xs transition-colors",
                     active
-                      ? "border-primary bg-[#f3e5d8] font-semibold text-primary ring-1 ring-primary"
-                      : "border-border bg-background/60 text-foreground hover:border-[#c99b7a]",
+                      ? "border-primary bg-tint font-semibold text-primary ring-1 ring-primary"
+                      : "border-border bg-background/60 text-foreground hover:border-border-strong",
                   )}
                 >
                   <MethodIcon method={m.key} className="h-4 w-4 shrink-0" />
@@ -245,8 +245,8 @@ export function MethodPicker({
                   className={cn(
                     "selection-tile flex cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2.5 text-left text-xs transition-colors",
                     active
-                      ? "border-primary bg-[#f3e5d8] font-semibold text-primary ring-1 ring-primary"
-                      : "border-border bg-background/60 text-muted hover:border-[#c99b7a] hover:text-foreground",
+                      ? "border-primary bg-tint font-semibold text-primary ring-1 ring-primary"
+                      : "border-border bg-background/60 text-muted hover:border-border-strong hover:text-foreground",
                   )}
                 >
                   <MethodIcon method={m.key} className="h-4 w-4 shrink-0" />

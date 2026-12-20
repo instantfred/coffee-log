@@ -9,7 +9,7 @@ import { Field, Input, Select } from "@/components/ui/field";
 export function GrinderForm({ grinder }: { grinder?: Grinder }) {
   const [state, action, pending] = useActionState(grinder ? updateGrinder : createGrinder, {});
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5">
+    <form action={action} className="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5 shadow-[var(--shadow-card)]">
       {grinder && <input type="hidden" name="id" value={grinder.id} />}
       <h2 className="text-sm font-semibold">{grinder ? "Editar moledor" : "Registrar moledor"}</h2>
       <Field label="Nombre" htmlFor="name">

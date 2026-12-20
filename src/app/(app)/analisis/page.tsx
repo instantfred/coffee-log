@@ -21,7 +21,7 @@ export default async function AnalisisPage() {
 
   return <>
     <PageHeader title="Análisis" subtitle="Descubre qué repetir y sigue la evolución de tus recetas." />
-    {brews.length === 0 ? <EmptyState emoji="🔬" title="Tu primera taza es el comienzo" description="Registra una preparación y califícala para empezar a explorar tus recetas." actionLabel="Registrar preparación" actionHref="/brews/new" /> :
+    {brews.length === 0 ? <EmptyState icon="sparkles" title="Tu primera taza es el comienzo" description="Registra una preparación y califícala para empezar a explorar tus recetas." actionLabel="Registrar preparación" actionHref="/brews/new" /> :
       <div className="flex flex-col gap-6">
         {recent.length > 0 && <Card className="py-4"><p className="text-sm"><strong>{good} de tus últimas {recent.length} preparaciones calificadas</strong> recibieron 8 o más.</p><p className="mt-1 text-xs text-muted">{a.ratedBrews} de {a.totalBrews} preparaciones tienen calificación.{recent.length < 3 ? " Una primera referencia; sigue registrando para comparar." : ""}</p></Card>}
         <AnalysisExplorer brews={brews} />
@@ -48,5 +48,23 @@ export default async function AnalisisPage() {
 }
 
 function RatingBar({ label, avg, detail }: { label: string; avg: number | null; detail: string }) {
-  return <div><div className="flex items-start justify-between gap-3"><span className="text-sm font-medium">{label}</span><span className="shrink-0 text-sm">{avg == null ? "Sin nota" : `${avg}/10`}</span></div><p className="mt-1 text-xs text-muted">{detail}</p></div>;
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-sm font-medium">{label}</span>
+        <span className="shrink-0 font-mono text-sm font-semibold tabular-nums text-primary">
+          {avg == null ? "Sin nota" : `${avg}/10`}
+        </span>
+      </div>
+      {avg != null && (
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
+          <div
+            className="h-full rounded-full bg-accent/75"
+            style={{ width: `${Math.min(100, Math.max(0, (avg / 10) * 100))}%` }}
+          />
+        </div>
+      )}
+      <p className="mt-1 text-xs text-muted">{detail}</p>
+    </div>
+  );
 }

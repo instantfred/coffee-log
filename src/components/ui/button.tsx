@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 whitespace-nowrap",
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-medium transition-all active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 whitespace-nowrap",
   {
     variants: {
       variant: {
@@ -13,9 +13,10 @@ const buttonVariants = cva(
         accent:
           "gradient-accent text-accent-foreground shadow-[var(--shadow-soft)] hover:brightness-105",
         outline:
-          "border border-border bg-surface/80 text-foreground backdrop-blur-sm hover:bg-surface-muted",
+          "border border-border bg-surface/85 text-foreground shadow-[var(--shadow-field)] backdrop-blur-sm hover:border-border-strong hover:bg-surface-muted/80",
         ghost: "text-foreground hover:bg-surface-muted",
-        danger: "bg-bad text-white hover:bg-bad/90",
+        danger:
+          "bg-bad text-white shadow-[0_8px_20px_-12px_rgba(192,73,47,0.55)] hover:bg-bad/90",
       },
       size: {
         sm: "h-9 px-4 text-sm",

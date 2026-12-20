@@ -18,16 +18,20 @@ export function PageHeader({
         {backHref && (
           <Link
             href={backHref}
-            className="mb-1 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
+            className="group -ml-2.5 mb-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
             Volver
           </Link>
         )}
-        <h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
+        <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="mt-0.5 text-sm leading-snug text-muted">{subtitle}</p>
+        )}
       </div>
-      {action}
+      {action && <div className="shrink-0 pt-0.5">{action}</div>}
     </header>
   );
 }

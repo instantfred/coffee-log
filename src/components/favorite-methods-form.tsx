@@ -58,7 +58,7 @@ export function FavoriteMethodsForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5"
+      className="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5 shadow-[var(--shadow-card)]"
     >
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold">Tu equipo en casa</h2>
@@ -86,8 +86,8 @@ export function FavoriteMethodsForm({
               className={cn(
                 "selection-tile flex cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors",
                 active
-                  ? "border-primary bg-[#f3e5d8] text-primary ring-1 ring-primary"
-                  : "border-border bg-background/50 text-foreground hover:border-[#c99b7a]",
+                  ? "border-primary bg-tint text-primary ring-1 ring-primary"
+                  : "border-border bg-background/50 text-foreground hover:border-border-strong",
               )}
             >
               <MethodIcon method={m.key} className="h-5 w-5 shrink-0" />

@@ -154,8 +154,8 @@ export default async function CoffeeDetailPage({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-surface-muted px-3 py-3 text-center">
-      <div className="font-mono text-xl font-semibold">{value}</div>
+    <div className="rounded-2xl border border-border/80 bg-surface px-3 py-3 text-center shadow-[var(--shadow-card)]">
+      <div className="font-mono text-xl font-semibold tabular-nums">{value}</div>
       <div className="mt-0.5 text-[11px] text-muted">{label}</div>
     </div>
   );

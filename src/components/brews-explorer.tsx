@@ -9,6 +9,7 @@ import { setFavoriteRecipe } from "@/app/(app)/brews/recipe-actions";
 import { MethodIcon } from "@/components/method-icon";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
+import { Select } from "@/components/ui/field";
 import {
   formatGrind,
   formatRatio,
@@ -193,7 +194,7 @@ export function BrewsExplorer({
           aria-selected={tab === "history"}
           onClick={() => setTab("history")}
           className={cn(
-            "cursor-pointer rounded-xl py-2 text-xs font-semibold transition-all",
+            "cursor-pointer rounded-xl py-2 text-xs font-semibold tabular-nums transition-all",
             tab === "history"
               ? "bg-surface text-foreground shadow-sm"
               : "text-muted hover:text-foreground",
@@ -207,7 +208,7 @@ export function BrewsExplorer({
           aria-selected={tab === "recipes"}
           onClick={() => setTab("recipes")}
           className={cn(
-            "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-all",
+            "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold tabular-nums transition-all",
             tab === "recipes"
               ? "bg-surface text-primary shadow-sm"
               : "text-muted hover:text-foreground",
@@ -243,7 +244,7 @@ export function BrewsExplorer({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar café, tostador, nota o etiqueta…"
                 aria-label="Buscar en tus preparaciones"
-                className="h-11 w-full rounded-2xl border border-border bg-surface pr-9 pl-10 text-base text-foreground placeholder:text-muted/70 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 focus-visible:outline-none sm:text-sm"
+                className="h-11 w-full rounded-2xl border border-border bg-surface pr-9 pl-10 text-base text-foreground shadow-[var(--shadow-field)] transition-colors placeholder:text-muted/65 hover:border-border-strong/70 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25 focus-visible:outline-none sm:text-sm"
               />
               {query && (
                 <button
@@ -266,8 +267,8 @@ export function BrewsExplorer({
                 className={cn(
                   "cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                   methodFilter === "all"
-                    ? "border-primary bg-[#f3e5d8] text-primary"
-                    : "border-border bg-surface text-muted hover:text-foreground",
+                    ? "border-primary bg-tint text-primary"
+                    : "border-border bg-surface text-muted hover:border-border-strong hover:text-foreground",
                 )}
               >
                 Todos
@@ -283,8 +284,8 @@ export function BrewsExplorer({
                     className={cn(
                       "cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                       active
-                        ? "border-primary bg-[#f3e5d8] text-primary"
-                        : "border-border bg-surface text-muted hover:text-foreground",
+                        ? "border-primary bg-tint text-primary"
+                        : "border-border bg-surface text-muted hover:border-border-strong hover:text-foreground",
                     )}
                   >
                     {methodName(m)}
@@ -336,11 +337,13 @@ export function BrewsExplorer({
             {(coffees.length > 0 || hasActiveFilters) && (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 {coffees.length > 0 ? (
-                  <select
+                  <Select
+                    compact
+                    wrapperClassName="max-w-[14.5rem]"
                     value={coffeeFilter}
                     onChange={(e) => setCoffeeFilter(e.target.value)}
                     aria-label="Filtrar por café"
-                    className="max-w-[14.5rem] truncate rounded-xl border border-border bg-surface px-3 py-1.5 text-base text-foreground focus-visible:border-accent focus-visible:outline-none sm:text-xs"
+                    className="truncate"
                   >
                     <option value="all">
                       Todos los cafés ({coffees.length})
@@ -354,13 +357,13 @@ export function BrewsExplorer({
                     {hasUnassignedBrews && (
                       <option value="unassigned">Sin café asignado</option>
                     )}
-                  </select>
+                  </Select>
                 ) : (
                   <span />
                 )}
 
                 {hasActiveFilters ? (
-                  <div className="flex items-center gap-2 text-xs">
+                  <div className="flex items-center gap-2 text-xs tabular-nums">
                     <span className="text-muted">
                       {filteredHistory.length} de {brews.length}
                     </span>
@@ -423,21 +426,21 @@ export function BrewsExplorer({
                       href={`/brews/${brew.id}`}
                       className="flex min-w-0 flex-1 items-center gap-3 focus-visible:outline-none"
                     >
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#f3e5d8] text-primary">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary/10 bg-tint text-primary">
                         <MethodIcon method={brew.method} />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="truncate font-medium">
+                          <span className="truncate font-semibold tracking-tight">
                             {brew.coffee?.name ?? methodName(brew.method)}
                           </span>
                           {isFav && (
-                            <span className="max-w-28 shrink-0 truncate rounded-full bg-[#f3e5d8] px-2 py-0.5 text-[11px] font-semibold text-primary">
+                            <span className="max-w-28 shrink-0 truncate rounded-full border border-primary/15 bg-tint px-2 py-0.5 text-[11px] font-semibold text-primary">
                               {recipeLabel || "Receta"}
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted tabular-nums">
                           <span>{methodName(brew.method)}</span>
                           {brew.ratio != null && (
                             <span>· {formatRatio(brew.ratio)}</span>
@@ -454,7 +457,7 @@ export function BrewsExplorer({
                             {notes.map((note, i) => (
                               <span
                                 key={i}
-                                className="max-w-32 truncate rounded-full bg-surface-muted px-2 py-0.5 text-[10px] text-primary"
+                                className="max-w-32 truncate rounded-full border border-primary/10 bg-tint/70 px-2 py-0.5 text-[10px] font-medium text-primary"
                               >
                                 {note}
                               </span>
@@ -493,7 +496,7 @@ export function BrewsExplorer({
                         className={cn(
                           "flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition-colors active:scale-95",
                           isFav
-                            ? "bg-[#f3e5d8] text-accent"
+                            ? "bg-tint text-accent"
                             : "text-muted/65 hover:bg-surface-muted hover:text-primary",
                         )}
                       >
@@ -522,8 +525,8 @@ export function BrewsExplorer({
                   className={cn(
                     "cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                     recipeMethodFilter === "all"
-                      ? "border-primary bg-[#f3e5d8] text-primary"
-                      : "border-border bg-surface text-muted hover:text-foreground",
+                      ? "border-primary bg-tint text-primary"
+                      : "border-border bg-surface text-muted hover:border-border-strong hover:text-foreground",
                   )}
                 >
                   Todas
@@ -541,8 +544,8 @@ export function BrewsExplorer({
                       className={cn(
                         "cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                         active
-                          ? "border-primary bg-[#f3e5d8] text-primary"
-                          : "border-border bg-surface text-muted hover:text-foreground",
+                          ? "border-primary bg-tint text-primary"
+                          : "border-border bg-surface text-muted hover:border-border-strong hover:text-foreground",
                       )}
                     >
                       {methodName(m)}
@@ -552,11 +555,13 @@ export function BrewsExplorer({
               </div>
 
               {recipeCoffees.length > 1 && (
-                <select
+                <Select
+                  compact
+                  wrapperClassName="max-w-[13rem]"
                   value={recipeCoffeeFilter}
                   onChange={(e) => setRecipeCoffeeFilter(e.target.value)}
                   aria-label="Filtrar recetas por café"
-                  className="max-w-[13rem] truncate rounded-xl border border-border bg-surface px-2.5 py-1.5 text-base text-foreground focus-visible:border-accent focus-visible:outline-none sm:text-xs"
+                  className="truncate"
                 >
                   <option value="all">Todos los cafés</option>
                   {recipeCoffees.map(([id, name]) => (
@@ -564,7 +569,7 @@ export function BrewsExplorer({
                       {name}
                     </option>
                   ))}
-                </select>
+                </Select>
               )}
             </div>
           )}
@@ -623,7 +628,7 @@ export function BrewsExplorer({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3e5d8] px-2.5 py-0.5 text-xs font-semibold text-primary">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-tint px-2.5 py-0.5 text-xs font-semibold text-primary">
                             <MethodIcon
                               method={r.method}
                               className="h-3.5 w-3.5"
@@ -673,7 +678,7 @@ export function BrewsExplorer({
                           aria-label="Quitar de Mis recetas"
                           title="Quitar de Mis recetas"
                           onClick={() => toggleFavorite(r.id)}
-                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-[#f3e5d8] text-accent transition-transform active:scale-95"
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-tint text-accent transition-transform active:scale-95"
                         >
                           <Bookmark className="h-4 w-4" fill="currentColor" />
                         </button>
@@ -714,7 +719,7 @@ export function BrewsExplorer({
                     )}
 
                     {/* Actionable consolidated recipe parameters */}
-                    <dl className="mt-3 grid grid-cols-2 gap-2.5 rounded-2xl border border-border/80 bg-background/50 p-3 text-xs">
+                    <dl className="mt-3 grid grid-cols-2 gap-2.5 rounded-2xl border border-border/80 bg-background/50 p-3 text-xs tabular-nums">
                       <div>
                         <dt className="text-muted">Dosis y agua</dt>
                         <dd className="mt-0.5 font-mono font-semibold text-foreground">

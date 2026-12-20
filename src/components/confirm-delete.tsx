@@ -1,9 +1,10 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useId, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 function ConfirmButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -15,8 +16,8 @@ function ConfirmButton({ label }: { label: string }) {
 }
 
 /**
- * Destructive-action trigger that opens a confirmation dialog before running
- * the server `action`. The action receives a FormData carrying the row `id`.
+ * Accessible destructive-action trigger backed by a native `<dialog>` modal
+ * (`showModal()`), preserving focus trapping, Escape dismissal, and backdrop click.
  */
 export function ConfirmDelete({
   action,
@@ -25,6 +26,7 @@ export function ConfirmDelete({
   title,
   description,
   confirmLabel = "Eliminar",
+  compact = false,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   id: string;
@@ -32,58 +34,73 @@ export function ConfirmDelete({
   title: string;
   description: string;
   confirmLabel?: string;
+  compact?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descId = useId();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  function openModal() {
+    const el = dialogRef.current;
+    if (el && !el.open) {
+      el.showModal();
+    }
+  }
+
+  function closeModal() {
+    dialogRef.current?.close();
+  }
 
   return (
     <>
       <Button
         type="button"
         variant="ghost"
-        className="w-full text-bad"
-        onClick={() => setOpen(true)}
+        size={compact ? "sm" : "md"}
+        className={cn(
+          "text-bad hover:bg-bad/10 hover:text-bad",
+          compact ? "h-8 px-3 text-xs" : "w-full",
+        )}
+        onClick={openModal}
       >
-        <Trash2 className="h-4 w-4" /> {triggerLabel}
+        <Trash2 className="h-3.5 w-3.5" /> {triggerLabel}
       </Button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 backdrop-blur-sm sm:items-center"
-          onClick={() => setOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            className="w-full max-w-sm rounded-3xl border border-border bg-surface p-6 shadow-[var(--shadow-soft)]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-lg font-semibold">{title}</h2>
-            <p className="mt-1 text-sm text-muted">{description}</p>
-            <div className="mt-6 flex gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                className="flex-1"
-                onClick={() => setOpen(false)}
-              >
-                Cancelar
-              </Button>
-              <form action={action} className="flex-1">
-                <input type="hidden" name="id" value={id} />
-                <ConfirmButton label={confirmLabel} />
-              </form>
-            </div>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        className="confirm-dialog"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) closeModal();
+        }}
+      >
+        <div className="rounded-3xl border border-border bg-surface p-6 shadow-[var(--shadow-soft)]">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-bad/15 bg-bad/10 text-bad">
+            <Trash2 className="h-5 w-5" />
+          </div>
+          <h2 id={titleId} className="text-lg font-semibold tracking-tight text-foreground">
+            {title}
+          </h2>
+          <p id={descId} className="mt-1.5 text-sm leading-relaxed text-muted">
+            {description}
+          </p>
+          <div className="mt-6 flex gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={closeModal}
+            >
+              Cancelar
+            </Button>
+            <form action={action} className="flex-1">
+              <input type="hidden" name="id" value={id} />
+              <ConfirmButton label={confirmLabel} />
+            </form>
           </div>
         </div>
-      )}
+      </dialog>
     </>
   );
 }

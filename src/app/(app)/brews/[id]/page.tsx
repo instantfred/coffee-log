@@ -64,14 +64,34 @@ export default async function BrewDetailPage({ params, searchParams }: {
       </section>
 
       <Card className="reveal">
-        <h2 className="text-xs font-semibold uppercase tracking-[.16em] text-muted">La receta</h2>
-        <div className="my-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <div><p className="text-[10px] text-muted">Café</p><p className="font-mono text-xl font-semibold">{brew.dose_g ?? "—"}<span className="ml-1 text-xs font-normal text-muted">g</span></p></div>
+        <h2 className="text-xs font-semibold uppercase tracking-[.16em] text-muted">
+          La receta
+        </h2>
+        <div className="my-4 flex flex-wrap items-center gap-3 rounded-2xl border border-border/80 bg-surface-muted/45 p-3.5 tabular-nums">
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-wider text-muted">
+              Café
+            </p>
+            <p className="mt-0.5 font-mono text-xl font-semibold">
+              {brew.dose_g ?? "—"}
+              <span className="ml-1 text-xs font-normal text-muted">g</span>
+            </p>
+          </div>
           <ArrowRight aria-hidden="true" className="h-4 w-4 text-accent" />
-          <div><p className="text-[10px] text-muted">Agua</p><p className="font-mono text-xl font-semibold">{brew.water_g ?? "—"}<span className="ml-1 text-xs font-normal text-muted">g</span></p></div>
-          <span className="rounded-xl bg-accent/10 px-3 py-2 font-mono text-sm font-semibold text-accent">{formatRatio(brew.ratio)}</span>
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-wider text-muted">
+              Agua
+            </p>
+            <p className="mt-0.5 font-mono text-xl font-semibold">
+              {brew.water_g ?? "—"}
+              <span className="ml-1 text-xs font-normal text-muted">g</span>
+            </p>
+          </div>
+          <span className="ml-auto rounded-xl border border-accent/20 bg-accent/10 px-3 py-1.5 font-mono text-sm font-semibold text-accent">
+            {formatRatio(brew.ratio)}
+          </span>
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-3 border-t border-border pt-4 text-sm">
+        <div className="flex flex-wrap gap-x-5 gap-y-3 border-t border-border pt-4 text-sm tabular-nums">
           <div className="flex items-center gap-2"><Thermometer aria-hidden="true" className="h-4 w-4 text-accent" /><span><span className="sr-only">Temperatura: </span>{brew.water_temp_c != null ? `${brew.water_temp_c} °C` : "Sin temperatura"}</span></div>
           <div className="flex items-center gap-2"><Clock3 aria-hidden="true" className="h-4 w-4 text-accent" /><span><span className="sr-only">Tiempo: </span>{formatTime(brew.total_time_seconds)}</span></div>
           <div className="flex w-full items-start gap-2"><Settings2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-accent" /><span className="break-words"><span className="sr-only">Moledor y molienda: </span>{formatGrind(brew)}</span></div>
