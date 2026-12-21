@@ -22,8 +22,9 @@ para que puedas **reproducir tus mejores tazas**.
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega y ejecuta el contenido de `supabase/schema.sql`.
    Esto crea las tablas `coffees`, `brews` y `grinders` con RLS (cada usuario ve solo sus datos).
-3. (Recomendado para uso personal) En **Authentication → Providers → Email**,
-   desactiva *"Confirm email"* para entrar sin pasar por el correo de confirmación.
+3. **Confirmación de correo y acceso**:
+   - Para **uso estrictamente local**, puedes desactivar *"Confirm email"* en **Authentication → Providers → Email**.
+   - Para **despliegues compartidos en internet (Vercel)**, mantén *"Confirm email"* activo, agrega `https://TU-APP.vercel.app/auth/callback` en **Authentication → URL Configuration → Redirect URLs** y define `SIGNUP_INVITE_CODE` en las variables de entorno del servidor (o desactiva *"Allow new users to sign up"* en Supabase cuando ya estén registradas tus amistades).
 
 ### 2. Variables de entorno
 
@@ -100,3 +101,11 @@ En **Registros** puedes buscar sin acentos, filtrar por método, café o calific
 
 Para una base de datos existente, ejecuta
 `supabase/migrations/0005_favorite_recipes.sql` en el SQL Editor de Supabase.
+
+## Endurecimiento de seguridad
+
+Para bases de datos existentes que ya estén en uso, ejecuta también
+`supabase/migrations/0006_security_hardening.sql` en el SQL Editor de Supabase.
+Aplica claves foráneas compuestas por propietario en `brews.coffee_id`, límites
+de tamaño y rango en columnas editables, y políticas RLS acotadas al rol
+`authenticated`.

@@ -1,10 +1,10 @@
-import { ArrowUpRight, Award, Coffee, Funnel, LogOut, Plus, Star } from "lucide-react";
+import { ArrowUpRight, Award, Coffee, Funnel, Plus, Star } from "lucide-react";
 import Link from "next/link";
-import { signOut } from "@/app/auth/actions";
 import { RitualCup } from "@/components/ritual-cup";
 import { BrewRow } from "@/components/brew-row";
 import { EmptyState } from "@/components/empty-state";
 import { Logo } from "@/components/logo";
+import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeQuickSwitch } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -49,7 +49,8 @@ export default async function HomePage() {
   const { data } = await supabase
     .from("brews")
     .select("*, coffee:coffees(id, name, roaster, process)")
-    .order("brewed_at", { ascending: false });
+    .order("brewed_at", { ascending: false })
+    .limit(500);
 
   const brews = (data ?? []) as unknown as BrewWithCoffee[];
 
@@ -89,16 +90,7 @@ export default async function HomePage() {
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <ThemeQuickSwitch />
-          <form action={signOut}>
-            <button
-              type="submit"
-              aria-label="Cerrar sesión"
-              title="Cerrar sesión"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-transparent text-muted transition-colors hover:border-border hover:bg-surface/80 hover:text-foreground"
-            >
-              <LogOut className="h-4.5 w-4.5" />
-            </button>
-          </form>
+          <SignOutButton />
         </div>
       </header>
 

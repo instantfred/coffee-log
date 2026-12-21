@@ -127,11 +127,23 @@ export function formatTime(totalSeconds: number | null | undefined): string {
  * repositioning the UTC parts into a local Date, so `format()` shows exactly
  * what was entered, in any timezone.
  */
-export function localInputToIso(str: string): string {
-  const [datePart, timePart = "00:00"] = str.split("T");
-  const [y, m, d] = datePart.split("-").map(Number);
-  const [hh, mm] = timePart.split(":").map(Number);
-  return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1, hh ?? 0, mm ?? 0)).toISOString();
+export function localInputToIso(str: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(
+    str.trim(),
+  );
+  if (!match) return null;
+  const [, yStr, mStr, dStr, hhStr = "0", mmStr = "0", ssStr = "0"] = match;
+  const y = Number(yStr);
+  const m = Number(mStr);
+  const d = Number(dStr);
+  const hh = Number(hhStr);
+  const mm = Number(mmStr);
+  const ss = Number(ssStr);
+  if (m < 1 || m > 12 || d < 1 || d > 31 || hh > 23 || mm > 59 || ss > 59) {
+    return null;
+  }
+  const ts = Date.UTC(y, m - 1, d, hh, mm, ss);
+  return Number.isFinite(ts) ? new Date(ts).toISOString() : null;
 }
 
 /** Reposition an ISO/date string's UTC parts into a local Date for verbatim display. */

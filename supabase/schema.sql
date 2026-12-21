@@ -17,14 +17,24 @@ create table if not exists public.coffees (
   open_date      date,
   notes          text,
   finished       boolean not null default false,
-  created_at     timestamptz not null default now()
+  created_at     timestamptz not null default now(),
+  unique (id, user_id),
+  constraint coffees_text_length_check check (
+    char_length(trim(name)) between 1 and 120
+    and (roaster is null or char_length(roaster) <= 120)
+    and (origin_country is null or char_length(origin_country) <= 80)
+    and (region is null or char_length(region) <= 120)
+    and (process is null or char_length(process) <= 60)
+    and (roast_level is null or char_length(roast_level) <= 60)
+    and (notes is null or char_length(notes) <= 2000)
+  )
 );
 
 -- ── Brews: each individual preparation (the "lab log") ───────────────────────
 create table if not exists public.brews (
   id                 uuid primary key default gen_random_uuid(),
   user_id            uuid not null references auth.users (id) on delete cascade,
-  coffee_id          uuid references public.coffees (id) on delete set null,
+  coffee_id          uuid,
   method             text not null,                 -- v60 | french_press | moka_pot | ...
   brewed_at          timestamptz not null default now(),
   dose_g             numeric(6, 1),
@@ -41,7 +51,10 @@ create table if not exists public.brews (
   satisfaction       integer check (satisfaction between 1 and 5),
   flavor_notes       text,
   comments           text,
-  created_at         timestamptz not null default now()
+  created_at         timestamptz not null default now(),
+  constraint brews_coffee_owner_fk
+    foreign key (coffee_id, user_id) references public.coffees (id, user_id)
+    on delete set null (coffee_id)
 );
 
 create index if not exists brews_user_brewed_idx on public.brews (user_id, brewed_at desc);
@@ -54,11 +67,15 @@ alter table public.brews   enable row level security;
 
 drop policy if exists "coffees are private" on public.coffees;
 create policy "coffees are private" on public.coffees
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "brews are private" on public.brews;
 create policy "brews are private" on public.brews
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- Personal grinders and per-brew settings. Existing general grind values are preserved.
 create table if not exists public.grinders (
@@ -73,7 +90,9 @@ create index if not exists grinders_user_idx on public.grinders (user_id, create
 alter table public.grinders enable row level security;
 drop policy if exists "grinders are private" on public.grinders;
 create policy "grinders are private" on public.grinders
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 alter table public.brews add column if not exists grinder_id uuid;
 alter table public.brews add column if not exists grinder_name text;
@@ -82,10 +101,26 @@ alter table public.brews add column if not exists grind_clicks integer;
 -- Composite key prevents linking another user's grinder, even through direct API calls.
 alter table public.brews drop constraint if exists brews_grinder_owner_fk;
 alter table public.brews add constraint brews_grinder_owner_fk
-  foreign key (grinder_id, user_id) references public.grinders (id, user_id);
+  foreign key (grinder_id, user_id) references public.grinders (id, user_id)
+  deferrable initially immediate;
 alter table public.brews drop constraint if exists brews_grind_setting_check;
 alter table public.brews add constraint brews_grind_setting_check check (
   grind_clicks is null or (grind_clicks >= 0 and grinder_id is not null and grind_size is null)
+);
+alter table public.brews drop constraint if exists brews_text_length_check;
+alter table public.brews add constraint brews_text_length_check check (
+  char_length(trim(method)) between 1 and 40
+  and (grind_size is null or char_length(grind_size) <= 40)
+  and (grinder_name is null or char_length(grinder_name) <= 100)
+  and (flavor_notes is null or char_length(flavor_notes) <= 1000)
+  and (comments is null or char_length(comments) <= 2000)
+);
+alter table public.brews drop constraint if exists brews_metrics_range_check;
+alter table public.brews add constraint brews_metrics_range_check check (
+  (dose_g is null or (dose_g > 0 and dose_g <= 1000))
+  and (water_g is null or (water_g > 0 and water_g <= 20000))
+  and (water_temp_c is null or (water_temp_c >= 0 and water_temp_c <= 120))
+  and (total_time_seconds is null or (total_time_seconds >= 0 and total_time_seconds <= 604800))
 );
 create index if not exists brews_grinder_idx on public.brews (grinder_id);
 

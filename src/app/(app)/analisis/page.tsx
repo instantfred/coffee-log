@@ -12,7 +12,8 @@ export default async function AnalisisPage() {
   const supabase = await createClient();
   const { data, error } = await supabase.from("brews")
     .select("*, coffee:coffees(id, name, roaster, process)")
-    .order("brewed_at", { ascending: false });
+    .order("brewed_at", { ascending: false })
+    .limit(500);
   if (error) throw new Error("No se pudieron cargar las preparaciones para el análisis.");
   const brews = (data ?? []) as unknown as BrewWithCoffee[];
   const a = analyzeBrews(brews);

@@ -18,8 +18,13 @@ export type FavoriteRecipeActionResult = {
   };
 };
 
+const SAFE_ID_REGEX = /^[A-Za-z0-9_-]{1,64}$/;
+
 const payloadSchema = z.object({
-  brewId: z.string().trim().min(1, "Falta el identificador de la preparación."),
+  brewId: z
+    .string()
+    .trim()
+    .regex(SAFE_ID_REGEX, "Falta el identificador de la preparación."),
   favorite: z.boolean(),
   label: z
     .string()

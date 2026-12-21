@@ -14,7 +14,8 @@ export default async function CoffeesPage() {
   const { data } = await supabase
     .from("coffees")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(500);
 
   const coffees = (data ?? []) as Coffee[];
 

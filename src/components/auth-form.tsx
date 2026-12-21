@@ -21,12 +21,17 @@ function SubmitButton({ label }: { label: string }) {
 export function AuthForm({
   mode,
   action,
+  requireInviteCode = false,
+  initialError,
 }: {
   mode: "login" | "signup";
   action: (prev: AuthState, formData: FormData) => Promise<AuthState>;
+  requireInviteCode?: boolean;
+  initialError?: string;
 }) {
   const [state, formAction] = useActionState<AuthState, FormData>(action, {});
   const isLogin = mode === "login";
+  const errorMessage = state.error ?? initialError;
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
@@ -65,13 +70,27 @@ export function AuthForm({
             type="password"
             autoComplete={isLogin ? "current-password" : "new-password"}
             placeholder="••••••••"
+            minLength={isLogin ? undefined : 8}
+            maxLength={256}
             required
           />
         </Field>
+        {!isLogin && requireInviteCode && (
+          <Field label="Código de invitación" htmlFor="invite_code">
+            <Input
+              id="invite_code"
+              name="invite_code"
+              type="password"
+              autoComplete="off"
+              placeholder="Código compartido contigo"
+              required
+            />
+          </Field>
+        )}
 
-        {state.error && (
+        {errorMessage && (
           <p className="rounded-2xl bg-bad/10 px-4 py-3 text-sm text-bad">
-            {state.error}
+            {errorMessage}
           </p>
         )}
         {state.message && (

@@ -26,7 +26,8 @@ export default async function BrewsPage({
     supabase
       .from("brews")
       .select("*, coffee:coffees(id, name, roaster, process)")
-      .order("brewed_at", { ascending: false }),
+      .order("brewed_at", { ascending: false })
+      .limit(500),
     supabase.auth.getUser(),
   ]);
 
