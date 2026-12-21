@@ -1,7 +1,6 @@
 import { Bean, Funnel, Settings2, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
-import { ThemeAppearanceCard } from "@/components/theme-switcher";
 
 const libraryItems = [
   {
@@ -29,7 +28,7 @@ export default function LibraryPage() {
     <>
       <PageHeader
         title="Biblioteca"
-        subtitle="Tus cafés, equipo de preparación y apariencia."
+        subtitle="Tus cafés y equipo de preparación."
       />
       <div className="stagger flex flex-col gap-3">
         {libraryItems.map(({ href, label, description, icon: Icon }) => (
@@ -52,10 +51,6 @@ export default function LibraryPage() {
             <ChevronRight className="h-5 w-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
           </Link>
         ))}
-
-        <div className="pt-2">
-          <ThemeAppearanceCard />
-        </div>
       </div>
     </>
   );

@@ -5,7 +5,7 @@ import { BrewRow } from "@/components/brew-row";
 import { EmptyState } from "@/components/empty-state";
 import { Logo } from "@/components/logo";
 import { SignOutButton } from "@/components/sign-out-button";
-import { ThemeQuickSwitch } from "@/components/theme-switcher";
+import { ThemeMenuButton } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { methodName } from "@/lib/domain";
@@ -89,7 +89,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <ThemeQuickSwitch />
+          <ThemeMenuButton />
           <SignOutButton />
         </div>
       </header>

@@ -1,7 +1,14 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
-import { useLayoutEffect, useSyncExternalStore } from "react";
+import { Check, Monitor, Moon, Sun } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   normalizeThemePreference,
   resolveTheme,
@@ -199,108 +206,180 @@ export function ThemeQuickSwitch({ className }: { className?: string }) {
 }
 
 /**
- * Rich visual selector card for Biblioteca showing palette previews for
- * Latte, Cold Brew, and Automático.
+ * Compact single-icon button with a floating popover menu for constrained headers
+ * (e.g. mobile Home header) so the title never collapses.
  */
-export function ThemeAppearanceCard() {
-  const { preference, resolved, setPreference } = useTheme();
+export function ThemeMenuButton({ className }: { className?: string }) {
+  const { preference, setPreference } = useTheme();
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const current =
+    THEME_OPTIONS.find((opt) => opt.value === preference) ?? THEME_OPTIONS[2];
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  function handleMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const items = itemRefs.current.filter(
+      (el): el is HTMLButtonElement => el !== null,
+    );
+    if (items.length === 0) return;
+
+    const currentIndex = items.indexOf(
+      document.activeElement as HTMLButtonElement,
+    );
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items[(currentIndex + 1 + items.length) % items.length]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(currentIndex - 1 + items.length) % items.length]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    }
+  }
 
   return (
-    <section
-      aria-labelledby="appearance-heading"
-      className="rounded-3xl border border-border bg-surface p-5 shadow-[var(--shadow-card)]"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h2
-            id="appearance-heading"
-            className="font-semibold tracking-tight text-foreground"
-          >
-            Apariencia
-          </h2>
-          <p className="mt-0.5 text-xs text-muted">
-            Elige el ambiente de tu diario de café.
-          </p>
-        </div>
-        <span className="rounded-full border border-primary/15 bg-tint px-2.5 py-0.5 text-xs font-semibold text-primary">
-          Activo: {resolved === "cold-brew" ? "Cold Brew" : "Latte"}
-        </span>
-      </div>
-
-      <div
-        role="radiogroup"
-        aria-labelledby="appearance-heading"
-        className="mt-4 grid grid-cols-3 gap-2.5"
+    <div ref={containerRef} className={cn("relative", className)}>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={`Tema de apariencia: ${current.label}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        title={`Tema: ${current.label}`}
+        onClick={() => setOpen((prev) => !prev)}
+        className={cn(
+          "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/85 text-foreground shadow-[var(--shadow-field)] backdrop-blur-sm transition-all hover:border-border-strong hover:text-primary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
+          open && "border-primary/40 bg-tint text-primary",
+        )}
       >
-        {THEME_OPTIONS.map((opt) => {
-          const active = preference === opt.value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => setPreference(opt.value)}
-              className={cn(
-                "selection-tile flex cursor-pointer flex-col items-start rounded-2xl border p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
-                active
-                  ? "border-primary bg-tint text-primary ring-1 ring-primary"
-                  : "border-border bg-background/60 text-foreground hover:border-border-strong",
-              )}
-            >
-              {/* Miniature theme swatch */}
-              <span
-                aria-hidden="true"
-                className="mb-2.5 flex h-9 w-full items-center justify-between overflow-hidden rounded-xl border border-black/10 px-2.5 shadow-2xs"
-                style={
-                  opt.value === "latte"
-                    ? {
-                        background:
-                          "linear-gradient(135deg, #fbf9f5 0%, #efe4d4 100%)",
-                      }
-                    : opt.value === "cold-brew"
-                      ? {
-                          background:
-                            "linear-gradient(135deg, #1d1613 0%, #100c0a 100%)",
-                        }
-                      : {
-                          background:
-                            "linear-gradient(120deg, #fbf9f5 0%, #f1e6d7 49%, #1d1613 51%, #100c0a 100%)",
-                        }
-                }
-              >
-                <span
-                  className="h-3.5 w-3.5 rounded-full border border-black/10"
-                  style={{
-                    backgroundColor:
-                      opt.value === "cold-brew" ? "#e2b487" : "#7a4a26",
-                  }}
-                />
-                <span
-                  className="h-3.5 w-3.5 rounded-full border border-white/15"
-                  style={{
-                    backgroundColor:
-                      opt.value === "latte" ? "#ae593c" : "#e5855b",
-                  }}
-                />
-              </span>
+        <ThemeOptionIcon value={preference} className="h-4.5 w-4.5" />
+      </button>
 
-              <span className="flex items-center gap-1.5 text-xs font-semibold">
-                <ThemeOptionIcon value={opt.value} className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{opt.label}</span>
-              </span>
-              <span
-                className={cn(
-                  "mt-0.5 line-clamp-2 text-[11px] leading-tight",
-                  active ? "text-primary/85" : "text-muted",
-                )}
-              >
-                {opt.description}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </section>
+      {open && (
+        <div
+          id={menuId}
+          role="menu"
+          aria-label="Seleccionar tema de apariencia"
+          onKeyDown={handleMenuKeyDown}
+          className="absolute right-0 top-full z-40 mt-2 w-56 origin-top-right rounded-2xl border border-border bg-surface/95 p-1.5 shadow-[var(--shadow-card-hover)] backdrop-blur-md"
+        >
+          <div className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+            Apariencia
+          </div>
+          <div className="flex flex-col gap-0.5">
+            {THEME_OPTIONS.map((opt, index) => {
+              const active = preference === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  ref={(el) => {
+                    itemRefs.current[index] = el;
+                  }}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setPreference(opt.value);
+                    setOpen(false);
+                    triggerRef.current?.focus();
+                  }}
+                  className={cn(
+                    "flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
+                    active
+                      ? "bg-tint text-primary"
+                      : "text-foreground hover:bg-surface-muted",
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border shadow-2xs",
+                      opt.value === "auto" &&
+                        "border-primary/15 bg-tint/80 text-primary",
+                    )}
+                    style={
+                      opt.value === "latte"
+                        ? {
+                            background:
+                              "linear-gradient(135deg, #fbf9f5 0%, #efe4d4 100%)",
+                            borderColor: "rgba(42, 33, 27, 0.12)",
+                            color: "#7a4a26",
+                          }
+                        : opt.value === "cold-brew"
+                          ? {
+                              background:
+                                "linear-gradient(135deg, #241b17 0%, #100c0a 100%)",
+                              borderColor: "rgba(255, 236, 216, 0.16)",
+                              color: "#e2b487",
+                            }
+                          : undefined
+                    }
+                  >
+                    <ThemeOptionIcon value={opt.value} className="h-4 w-4" />
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold leading-tight">
+                      {opt.label}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-0.5 block truncate text-[11px] leading-tight",
+                        active ? "text-primary/80" : "text-muted",
+                      )}
+                    >
+                      {opt.description}
+                    </span>
+                  </span>
+
+                  {active && (
+                    <Check
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 text-primary"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

@@ -111,11 +111,11 @@ test('pre-paint init script applies stored theme, auto OS detection, and updates
   assert.doesNotThrow(() => runPrePaintScript({ throwOnStorage: true }));
 });
 
-test('ThemeQuickSwitch and ThemeAppearanceCard render accessible 3-way radiogroups on SSR', () => {
+test('ThemeQuickSwitch and ThemeMenuButton render accessible theme controls on SSR', () => {
   const React = requireModule('react');
   const { renderToStaticMarkup } = requireModule('react-dom/server');
   const utils = load('src/lib/utils.ts');
-  const { ThemeQuickSwitch, ThemeAppearanceCard } = load(
+  const { ThemeQuickSwitch, ThemeMenuButton } = load(
     'src/components/theme-switcher.tsx',
     {
       '@/lib/theme': theme,
@@ -129,10 +129,8 @@ test('ThemeQuickSwitch and ThemeAppearanceCard render accessible 3-way radiogrou
   assert.ok(quickHtml.includes('Tema Cold Brew'));
   assert.ok(quickHtml.includes('Tema Automático'));
 
-  const cardHtml = renderToStaticMarkup(React.createElement(ThemeAppearanceCard));
-  assert.ok(cardHtml.includes('Apariencia'));
-  assert.ok(cardHtml.includes('Latte'));
-  assert.ok(cardHtml.includes('Cold Brew'));
-  assert.ok(cardHtml.includes('Automático'));
-  assert.ok(cardHtml.includes('aria-checked="true"'));
+  const menuHtml = renderToStaticMarkup(React.createElement(ThemeMenuButton));
+  assert.ok(menuHtml.includes('aria-haspopup="menu"'));
+  assert.ok(menuHtml.includes('aria-expanded="false"'));
+  assert.ok(menuHtml.includes('Tema de apariencia: Automático'));
 });
