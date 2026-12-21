@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
@@ -53,6 +54,7 @@ export default function RootLayout({
         <ThemeSync />
         {children}
         <ServiceWorkerRegister />
+        <Analytics />
       </body>
     </html>
   );

@@ -62,6 +62,6 @@ export const config = {
   // since a service worker script or manifest behind an auth redirect breaks
   // registration and installability.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|auth/callback|sw\\.js|offline\\.html|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|_vercel|favicon.ico|auth/callback|sw\\.js|offline\\.html|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
