@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { RecipeEvolution } from "@/components/recipe-evolution";
-import { Card, Badge } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
 import { formatGrind, formatRatio, formatTime, methodName } from "@/lib/domain";
@@ -83,14 +83,28 @@ export function AnalysisExplorer({ brews }: { brews: BrewWithCoffee[] }) {
         </Field>
       </div>
 
-      <Card className="border-accent/30">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="font-semibold tracking-tight">Tu receta para repetir</h3>
-          {best && <Badge tone="accent">{best.rating}/10</Badge>}
+      <Card className="overflow-hidden border-accent/25 p-0">
+        <div className="flex items-start justify-between gap-3 px-5 pt-5">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+              Receta de referencia
+            </p>
+            <h3 className="font-display mt-0.5 text-2xl font-medium leading-tight tracking-tight">
+              Tu receta para repetir
+            </h3>
+          </div>
+          {best && (
+            <div className="shrink-0 rounded-2xl bg-accent/10 px-3 py-1.5 text-center tabular-nums">
+              <div className="font-display text-2xl font-semibold leading-none text-accent">
+                {best.rating}
+              </div>
+              <div className="mt-0.5 text-[10px] leading-none text-muted">/10</div>
+            </div>
+          )}
         </div>
         {best ? (
           <>
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-2 px-5 text-xs leading-relaxed text-muted">
               La mejor calificada entre {ratedCount}{" "}
               {ratedCount === 1
                 ? "preparación calificada"
@@ -100,7 +114,7 @@ export function AnalysisExplorer({ brews }: { brews: BrewWithCoffee[] }) {
                 ? "Aún tienes pocos registros para comparar."
                 : "En caso de empate, mostramos la más reciente."}
             </p>
-            <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-border/80 bg-surface-muted/40 p-3.5 text-sm tabular-nums">
+            <dl className="mt-4 grid grid-cols-2 divide-x divide-y divide-border/75 border-y border-border/75 bg-surface-muted/35 text-sm tabular-nums">
               {(
                 [
                   [
@@ -116,13 +130,22 @@ export function AnalysisExplorer({ brews }: { brews: BrewWithCoffee[] }) {
                   ["Molienda", formatGrind(best)],
                 ] as const
               ).map(([label, value]) => (
-                <div key={label} className={label === "Molienda" ? "col-span-2 border-t border-border/70 pt-2" : ""}>
-                  <dt className="text-xs text-muted">{label}</dt>
-                  <dd className="mt-0.5 font-medium">{value}</dd>
+                <div
+                  key={label}
+                  className={
+                    label === "Molienda"
+                      ? "col-span-2 px-5 py-3"
+                      : "px-5 py-3"
+                  }
+                >
+                  <dt className="text-[11px] text-muted">{label}</dt>
+                  <dd className="mt-0.5 font-mono text-sm font-semibold text-foreground">
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 px-5 py-4">
               <Button asChild size="sm" variant="accent">
                 <Link href={`/brews/new?from=${best.id}`}>Repetir receta</Link>
               </Button>
@@ -132,7 +155,7 @@ export function AnalysisExplorer({ brews }: { brews: BrewWithCoffee[] }) {
             </div>
           </>
         ) : (
-          <p className="mt-2 text-sm text-muted">
+          <p className="px-5 pb-5 pt-2 text-sm text-muted">
             Califica una preparación de esta receta para identificar tu favorita.
           </p>
         )}
@@ -140,16 +163,20 @@ export function AnalysisExplorer({ brews }: { brews: BrewWithCoffee[] }) {
 
       {latest && (
         <Card>
-          <h3 className="text-sm font-semibold tracking-tight">
-            Tu último intento
-          </h3>
-          <p className="mt-2 text-sm tabular-nums">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+            Último intento
+          </p>
+          <p className="font-display mt-1.5 text-2xl font-medium leading-none tabular-nums">
             {previous
               ? `${previous.rating ?? "Sin nota"} → ${latest.rating ?? "Sin nota"}`
               : latest.rating != null
                 ? `${latest.rating}/10`
                 : "Sin calificar"}
-            {previous && <span className="text-muted"> · anterior → último</span>}
+            {previous && (
+              <span className="ml-2 font-sans text-xs font-normal text-muted">
+                anterior → último
+              </span>
+            )}
           </p>
           {best && latest.id !== best.id && (
             <>
@@ -242,7 +269,10 @@ export function AnalysisExplorer({ brews }: { brews: BrewWithCoffee[] }) {
 
       {group && (
         <Card>
-          <h3 className="mb-3 text-sm font-semibold tracking-tight">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+            Tendencia
+          </p>
+          <h3 className="font-display mb-3 mt-0.5 text-xl font-medium tracking-tight">
             Evolución de tus calificaciones
           </h3>
           <TrendChart brews={group.attempts.map((a) => a.brew)} />
@@ -358,13 +388,25 @@ function TrendChart({ brews }: { brews: BrewWithCoffee[] }) {
             {b.rating != null && (
               <>
                 {isPeak && (
-                  <circle
-                    cx={x(i)}
-                    cy={y(b.rating)}
-                    r="7.5"
-                    fill="currentColor"
-                    opacity="0.18"
-                  />
+                  <>
+                    <circle
+                      cx={x(i)}
+                      cy={y(b.rating)}
+                      r="7.5"
+                      fill="currentColor"
+                      opacity="0.18"
+                    />
+                    <text
+                      x={x(i)}
+                      y={Math.max(12, y(b.rating) - 10)}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fontWeight="600"
+                      fill="currentColor"
+                    >
+                      {b.rating}
+                    </text>
+                  </>
                 )}
                 <circle
                   cx={x(i)}

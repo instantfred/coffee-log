@@ -40,7 +40,7 @@ export function EmptyState({
         {kind === "sparkles" && <Sparkles className="h-6 w-6" strokeWidth={1.9} />}
         {kind === "cup" && <Coffee className="h-6 w-6" strokeWidth={1.9} />}
       </div>
-      <h3 className="text-base font-semibold tracking-tight text-foreground">
+      <h3 className="font-display text-xl font-medium tracking-tight text-foreground">
         {title}
       </h3>
       <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted">

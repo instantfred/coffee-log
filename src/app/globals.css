@@ -42,6 +42,9 @@
   --gradient-accent: linear-gradient(145deg, #ca7c59 0%, #9a4832 100%);
   --brew-stripe: #b96e50;
   --dialog-backdrop: rgba(24, 16, 12, 0.45);
+  --dock-bg: rgba(255, 252, 247, 0.86);
+  --dock-border: rgba(122, 74, 38, 0.16);
+  --dock-shadow: 0 14px 34px -10px rgba(38, 24, 16, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 /* Cold Brew — dark specialty coffee theme inspired by cold extraction over amber light */
@@ -80,6 +83,9 @@
   --gradient-accent: linear-gradient(145deg, #d8744a 0%, #9f4528 100%);
   --brew-stripe: #e5855b;
   --dialog-backdrop: rgba(6, 4, 3, 0.7);
+  --dock-bg: rgba(29, 22, 19, 0.88);
+  --dock-border: rgba(226, 180, 135, 0.18);
+  --dock-shadow: 0 18px 38px -10px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 236, 216, 0.08);
 }
 
 @layer base {
@@ -157,6 +163,18 @@
     box-shadow: 0 0 0 35px #f7debf08, 0 0 0 70px #f7debf06;
   }
 
+  .ritual-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  }
+  .paper-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  }
+
   .interactive-card {
     transition:
       transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -178,7 +196,7 @@
   }
 
   .brew-card {
-    border-left: 3px solid var(--brew-stripe);
+    position: relative;
   }
 
   .reveal,

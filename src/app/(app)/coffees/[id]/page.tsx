@@ -7,9 +7,10 @@ import { deleteCoffee, setCoffeeFinished } from "@/app/(app)/coffees/actions";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { PageHeader } from "@/components/page-header";
 import { RecipeEvolution } from "@/components/recipe-evolution";
+import { RoastFreshnessBar } from "@/components/roast-freshness-bar";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
-import { daysSince, freshnessLabel, wallDate } from "@/lib/domain";
+import { wallDate } from "@/lib/domain";
 import { buildRecipes } from "@/lib/evolution";
 import { createClient } from "@/lib/supabase/server";
 import type { BrewWithCoffee, Coffee } from "@/lib/types";
@@ -17,9 +18,11 @@ import type { BrewWithCoffee, Coffee } from "@/lib/types";
 function Info({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
-    <div className="flex justify-between gap-4 py-2">
-      <span className="text-sm text-muted">{label}</span>
-      <span className="text-right text-sm font-medium">{value}</span>
+    <div className="flex justify-between gap-4 py-2.5">
+      <span className="text-xs text-muted">{label}</span>
+      <span className="text-right text-sm font-medium text-foreground">
+        {value}
+      </span>
     </div>
   );
 }
@@ -58,11 +61,6 @@ export default async function CoffeeDetailPage({
   const fmtDate = (d: string | null) =>
     d ? format(wallDate(d), "d MMM yyyy", { locale: es }) : null;
 
-  const fresh = freshnessLabel(coffee.roast_date);
-  const roastAge = daysSince(coffee.roast_date);
-  const freshTone =
-    roastAge == null ? "muted" : roastAge <= 30 ? "good" : roastAge <= 60 ? "mid" : "muted";
-
   return (
     <>
       <PageHeader
@@ -79,16 +77,24 @@ export default async function CoffeeDetailPage({
       />
 
       <div className="flex flex-col gap-4">
-        {(coffee.process || fresh || coffee.finished) && (
-          <div className="flex flex-wrap gap-2">
+        {(coffee.process || coffee.roast_level || coffee.finished) && (
+          <div className="flex flex-wrap gap-1.5">
             {coffee.finished && <Badge tone="muted">Acabado</Badge>}
-            {coffee.process && <Badge tone="accent">{coffee.process}</Badge>}
-            {coffee.roast_level && <Badge>{coffee.roast_level}</Badge>}
-            {fresh && <Badge tone={freshTone}>{fresh}</Badge>}
+            {coffee.process && <Badge tone="tint">{coffee.process}</Badge>}
+            {coffee.roast_level && <Badge tone="muted">Tueste {coffee.roast_level.toLowerCase()}</Badge>}
           </div>
         )}
 
-        <Card className="divide-y divide-border py-1">
+        {!coffee.finished && coffee.roast_date && (
+          <Card className="reveal py-4">
+            <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+              Ventana de frescura
+            </h2>
+            <RoastFreshnessBar roastDate={coffee.roast_date} />
+          </Card>
+        )}
+
+        <Card className="divide-y divide-border/75 py-1.5">
           <Info label="Origen" value={coffee.origin_country} />
           <Info label="Región" value={coffee.region} />
           <Info label="Tostado" value={fmtDate(coffee.roast_date)} />
@@ -98,25 +104,46 @@ export default async function CoffeeDetailPage({
 
         {coffee.notes && (
           <Card>
-            <div className="text-xs text-muted">Notas</div>
-            <p className="mt-1 text-sm leading-relaxed">{coffee.notes}</p>
+            <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+              Notas del tostador
+            </h2>
+            <p className="border-l-2 border-border-strong/50 pl-3.5 text-sm leading-relaxed text-foreground">
+              {coffee.notes}
+            </p>
           </Card>
         )}
 
         {rated.length > 0 && (
-          <div className="grid grid-cols-3 gap-3">
-            <Stat label="Preparaciones" value={String(brews.length)} />
-            <Stat label="Promedio" value={avg ?? "—"} />
-            <Stat label="Mejor" value={best != null ? String(best) : "—"} />
-          </div>
+          <Card className="overflow-hidden p-0">
+            <div className="grid grid-cols-3 divide-x divide-border/75 text-center tabular-nums">
+              <div className="px-3 py-3.5">
+                <div className="font-display text-2xl font-medium leading-none text-foreground">
+                  {brews.length}
+                </div>
+                <div className="mt-1 text-[11px] text-muted">Preparaciones</div>
+              </div>
+              <div className="px-3 py-3.5">
+                <div className="font-display text-2xl font-medium leading-none text-foreground">
+                  {avg ?? "—"}
+                </div>
+                <div className="mt-1 text-[11px] text-muted">Promedio</div>
+              </div>
+              <div className="px-3 py-3.5">
+                <div className="font-display text-2xl font-medium leading-none text-accent">
+                  {best != null ? `${best}/10` : "—"}
+                </div>
+                <div className="mt-1 text-[11px] text-muted">Mejor</div>
+              </div>
+            </div>
+          </Card>
         )}
 
         <section>
-          <h2 className="mb-3 text-sm font-semibold">
+          <h2 className="mb-3 px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
             Preparaciones {brews.length > 0 && `(${brews.length})`}
           </h2>
           {brews.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border bg-surface/50 px-4 py-6 text-center text-sm text-muted">
+            <p className="rounded-3xl border border-dashed border-border bg-surface/50 px-4 py-6 text-center text-sm text-muted">
               Todavía no has preparado este café.
             </p>
           ) : (
@@ -126,7 +153,11 @@ export default async function CoffeeDetailPage({
 
         <form action={setCoffeeFinished}>
           <input type="hidden" name="id" value={coffee.id} />
-          <input type="hidden" name="finished" value={(!coffee.finished).toString()} />
+          <input
+            type="hidden"
+            name="finished"
+            value={(!coffee.finished).toString()}
+          />
           <Button type="submit" variant="outline" className="w-full">
             {coffee.finished ? (
               <>
@@ -149,14 +180,5 @@ export default async function CoffeeDetailPage({
         />
       </div>
     </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-border/80 bg-surface px-3 py-3 text-center shadow-[var(--shadow-card)]">
-      <div className="font-mono text-xl font-semibold tabular-nums">{value}</div>
-      <div className="mt-0.5 text-[11px] text-muted">{label}</div>
-    </div>
   );
 }

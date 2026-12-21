@@ -92,9 +92,9 @@ export function QuickBrewRating({
                 className="h-3.5 w-3.5 text-[#f3cf9f]"
                 fill="currentColor"
               />
-              <span className="text-2xl leading-none font-semibold">
+              <span className="font-display text-[26px] leading-none font-semibold tabular-nums">
                 {rating}
-                <span className="ml-0.5 text-xs font-normal text-[#edcbb4]">
+                <span className="ml-0.5 font-sans text-xs font-normal text-[#edcbb4]">
                   /10
                 </span>
               </span>

@@ -2,12 +2,60 @@ import { Bean, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
-import { Badge } from "@/components/ui/card";
+import { RoastFreshnessBar } from "@/components/roast-freshness-bar";
 import { Button } from "@/components/ui/button";
-import { daysSince, freshnessLabel } from "@/lib/domain";
+import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
 import type { Coffee } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+function CoffeeRow({ coffee }: { coffee: Coffee }) {
+  const details = [coffee.roaster, coffee.origin_country, coffee.region]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <Link
+      href={`/coffees/${coffee.id}`}
+      className={cn(
+        "group flex items-center gap-3.5 px-4 py-4 transition-colors hover:bg-surface-muted/55 active:bg-surface-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+        coffee.finished && "opacity-65",
+      )}
+    >
+      <div
+        className={cn(
+          "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition-colors",
+          coffee.finished
+            ? "border-border bg-surface-muted text-muted"
+            : "border-primary/15 bg-tint/80 text-primary group-hover:bg-tint",
+        )}
+      >
+        <Bean className="h-5 w-5" strokeWidth={1.65} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">
+            {coffee.name}
+          </span>
+          {coffee.process && (
+            <span className="shrink-0 rounded-full border border-primary/15 bg-tint/70 px-2 py-0.5 text-[10px] font-medium text-primary">
+              {coffee.process}
+            </span>
+          )}
+        </div>
+        <div className="mt-0.5 truncate text-xs text-muted">
+          {details || "Sin detalles"}
+        </div>
+        {!coffee.finished && coffee.roast_date && (
+          <RoastFreshnessBar roastDate={coffee.roast_date} compact />
+        )}
+      </div>
+
+      <ChevronRight className="h-4.5 w-4.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+    </Link>
+  );
+}
 
 export default async function CoffeesPage() {
   const supabase = await createClient();
@@ -18,6 +66,8 @@ export default async function CoffeesPage() {
     .limit(500);
 
   const coffees = (data ?? []) as Coffee[];
+  const activeCoffees = coffees.filter((c) => !c.finished);
+  const finishedCoffees = coffees.filter((c) => c.finished);
 
   return (
     <>
@@ -45,59 +95,34 @@ export default async function CoffeesPage() {
           actionHref="/coffees/new"
         />
       ) : (
-        <div className="stagger flex flex-col gap-3">
-          {coffees.map((c) => {
-            const fresh = !c.finished ? freshnessLabel(c.roast_date) : null;
-            const roastAge = daysSince(c.roast_date);
-            const freshTone =
-              roastAge == null
-                ? "muted"
-                : roastAge <= 30
-                  ? "good"
-                  : roastAge <= 60
-                    ? "mid"
-                    : "muted";
+        <div className="flex flex-col gap-6">
+          {activeCoffees.length > 0 && (
+            <section className="reveal">
+              {finishedCoffees.length > 0 && (
+                <h2 className="mb-2.5 px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                  Disponibles ({activeCoffees.length})
+                </h2>
+              )}
+              <Card className="divide-y divide-border/75 overflow-hidden p-0">
+                {activeCoffees.map((c) => (
+                  <CoffeeRow key={c.id} coffee={c} />
+                ))}
+              </Card>
+            </section>
+          )}
 
-            return (
-              <Link
-                key={c.id}
-                href={`/coffees/${c.id}`}
-                className={cn(
-                  "group interactive-card flex items-center gap-3.5 rounded-3xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]",
-                  c.finished && "opacity-65",
-                )}
-              >
-                <div
-                  className={cn(
-                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border",
-                    c.finished
-                      ? "border-border bg-surface-muted text-muted"
-                      : "border-primary/10 bg-tint text-primary",
-                  )}
-                >
-                  <Bean className="h-5 w-5" strokeWidth={1.9} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-semibold tracking-tight text-foreground">
-                    {c.name}
-                  </div>
-                  <div className="mt-0.5 truncate text-xs text-muted">
-                    {[c.roaster, c.origin_country, c.region]
-                      .filter(Boolean)
-                      .join(" · ") || "Sin detalles"}
-                  </div>
-                  {(c.finished || c.process || fresh) && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {c.finished && <Badge tone="muted">Acabado</Badge>}
-                      {c.process && <Badge tone="accent">{c.process}</Badge>}
-                      {fresh && <Badge tone={freshTone}>{fresh}</Badge>}
-                    </div>
-                  )}
-                </div>
-                <ChevronRight className="h-5 w-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-              </Link>
-            );
-          })}
+          {finishedCoffees.length > 0 && (
+            <section className="reveal">
+              <h2 className="mb-2.5 px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                Acabados ({finishedCoffees.length})
+              </h2>
+              <Card className="divide-y divide-border/75 overflow-hidden p-0">
+                {finishedCoffees.map((c) => (
+                  <CoffeeRow key={c.id} coffee={c} />
+                ))}
+              </Card>
+            </section>
+          )}
         </div>
       )}
     </>

@@ -1,9 +1,9 @@
-import { ArrowUpRight, Award, Coffee, Funnel, Plus, Star } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import Link from "next/link";
-import { RitualCup } from "@/components/ritual-cup";
 import { BrewRow } from "@/components/brew-row";
 import { EmptyState } from "@/components/empty-state";
 import { Logo } from "@/components/logo";
+import { RitualCup } from "@/components/ritual-cup";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeMenuButton } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
@@ -11,36 +11,39 @@ import { Card } from "@/components/ui/card";
 import { methodName } from "@/lib/domain";
 import { createClient } from "@/lib/supabase/server";
 import type { BrewWithCoffee } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-function StatCard({
+function LedgerCell({
   label,
   value,
   sub,
-  icon: Icon,
+  editorial = true,
+  accent = false,
+  className,
 }: {
   label: string;
   value: string;
   sub?: string;
-  icon: typeof Coffee;
+  editorial?: boolean;
+  accent?: boolean;
+  className?: string;
 }) {
   return (
-    <Card className="flex flex-col justify-between p-4">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted">{label}</span>
-        <span
-          aria-hidden="true"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-tint/80 text-primary"
-        >
-          <Icon className="h-3.5 w-3.5" />
-        </span>
+    <div className={cn("min-w-0 p-4", className)}>
+      <div className="text-xs text-muted">{label}</div>
+      <div
+        className={cn(
+          "mt-1.5 truncate tabular-nums",
+          editorial
+            ? "font-display text-[28px] font-medium leading-none tracking-tight"
+            : "text-lg font-semibold leading-snug tracking-tight",
+          accent ? "text-accent" : "text-foreground",
+        )}
+      >
+        {value}
       </div>
-      <div className="mt-2 min-w-0">
-        <div className="truncate text-2xl font-semibold tracking-tight tabular-nums">
-          {value}
-        </div>
-        {sub && <div className="mt-0.5 truncate text-xs text-muted">{sub}</div>}
-      </div>
-    </Card>
+      {sub && <div className="mt-1 truncate text-xs text-muted">{sub}</div>}
+    </div>
   );
 }
 
@@ -78,14 +81,14 @@ export default async function HomePage() {
     <>
       <header className="mb-6 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="gradient-coffee flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-primary-foreground shadow-[var(--shadow-soft)]">
-            <Logo className="h-6 w-6" />
+          <div className="gradient-coffee flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-primary-foreground shadow-[var(--shadow-soft)]">
+            <Logo className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-semibold tracking-tight">
+            <h1 className="font-display truncate text-[26px] font-medium leading-none tracking-tight">
               Coffee Log
             </h1>
-            <p className="truncate text-xs text-muted">Tu diario de café</p>
+            <p className="mt-1 truncate text-xs text-muted">Tu diario de café</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -95,13 +98,13 @@ export default async function HomePage() {
       </header>
 
       <section className="ritual-hero ritual-invitation reveal mb-6 rounded-[2rem] p-5 text-[#fff8ee] min-[400px]:p-6">
-        <div className="flex items-center gap-2">
+        <div className="relative z-10 flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-[#ebbc87] shadow-[0_0_12px_#ebbc8780]" />
           <span className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#edcbb4]">
             Un momento para ti
           </span>
         </div>
-        <div className="relative mt-3 grid grid-cols-[minmax(0,1fr)_96px] items-center min-[400px]:grid-cols-[minmax(0,1fr)_160px]">
+        <div className="relative z-10 mt-3 grid grid-cols-[minmax(0,1fr)_96px] items-center min-[400px]:grid-cols-[minmax(0,1fr)_160px]">
           <div className="relative z-10 py-3">
             <h2 className="text-[26px] font-semibold leading-[1.12] tracking-tight min-[400px]:text-[32px]">
               ¿Qué preparamos{" "}
@@ -120,7 +123,7 @@ export default async function HomePage() {
             <RitualCup />
           </div>
         </div>
-        <div className="relative mt-3 border-t border-[#edcbb4]/20 pt-4">
+        <div className="relative z-10 mt-3 border-t border-[#edcbb4]/20 pt-4">
           <Button
             asChild
             variant="outline"
@@ -147,11 +150,11 @@ export default async function HomePage() {
       ) : (
         <div className="flex flex-col gap-6">
           {latestBrew && (
-            <section>
-              <div className="mb-2.5 flex items-center justify-between gap-2">
+            <section className="reveal">
+              <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  <h2 className="text-sm font-semibold tracking-tight">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
                     Tu última taza
                   </h2>
                 </div>
@@ -164,45 +167,46 @@ export default async function HomePage() {
                   </Link>
                 )}
               </div>
-              <BrewRow brew={latestBrew} />
+              <BrewRow brew={latestBrew} featured />
             </section>
           )}
 
-          <div className="stagger grid grid-cols-2 gap-3">
-            <StatCard
-              label="Preparaciones"
-              value={String(brews.length)}
-              sub={brews.length === 1 ? "taza registrada" : "tazas registradas"}
-              icon={Coffee}
-            />
-            <StatCard
-              label="Puntuación media"
-              value={avg}
-              sub="sobre 10"
-              icon={Star}
-            />
-            <StatCard
-              label="Método favorito"
-              value={topMethod ? methodName(topMethod[0]) : "—"}
-              sub={
-                topMethod
-                  ? `${topMethod[1]} ${topMethod[1] === 1 ? "preparación" : "preparaciones"}`
-                  : undefined
-              }
-              icon={Funnel}
-            />
-            <StatCard
-              label="Mejor taza"
-              value={bestBrew?.rating != null ? `${bestBrew.rating}/10` : "—"}
-              sub={bestBrew?.coffee?.name ?? undefined}
-              icon={Award}
-            />
-          </div>
+          {/* Editorial Metrics Ledger — replaces 4 separate StatCards */}
+          <Card className="reveal overflow-hidden p-0">
+            <div className="grid grid-cols-2 divide-x divide-y divide-border/75">
+              <LedgerCell
+                label="Preparaciones"
+                value={String(brews.length)}
+                sub={brews.length === 1 ? "taza registrada" : "tazas registradas"}
+              />
+              <LedgerCell
+                label="Puntuación media"
+                value={avg}
+                sub="sobre 10"
+              />
+              <LedgerCell
+                label="Método favorito"
+                value={topMethod ? methodName(topMethod[0]) : "—"}
+                sub={
+                  topMethod
+                    ? `${topMethod[1]} ${topMethod[1] === 1 ? "preparación" : "preparaciones"}`
+                    : undefined
+                }
+                editorial={false}
+              />
+              <LedgerCell
+                label="Mejor taza"
+                value={bestBrew?.rating != null ? `${bestBrew.rating}/10` : "—"}
+                sub={bestBrew?.coffee?.name ?? undefined}
+                accent={bestBrew?.rating != null}
+              />
+            </div>
+          </Card>
 
           {olderBrews.length > 0 && (
-            <section>
-              <div className="mb-2.5 flex items-center justify-between">
-                <h2 className="text-sm font-semibold tracking-tight">
+            <section className="reveal">
+              <div className="mb-2.5 flex items-center justify-between px-1">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
                   Preparaciones anteriores
                 </h2>
                 <Link
@@ -212,11 +216,11 @@ export default async function HomePage() {
                   Ver todo ({brews.length})
                 </Link>
               </div>
-              <div className="stagger flex flex-col gap-2.5">
+              <Card className="divide-y divide-border/75 overflow-hidden p-0">
                 {olderBrews.map((b) => (
-                  <BrewRow key={b.id} brew={b} />
+                  <BrewRow key={b.id} brew={b} variant="row" />
                 ))}
-              </div>
+              </Card>
             </section>
           )}
         </div>
