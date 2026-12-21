@@ -1,8 +1,12 @@
 "use client";
 
-import { Coffee, LoaderCircle, Minus, Plus } from "lucide-react";
+import { ChevronRight, Coffee, LoaderCircle, Minus, Plus, Timer } from "lucide-react";
 import { BrewRating } from "@/components/brew-rating";
 import { BrewDateInput } from "@/components/brew-date-input";
+import {
+  GuidedBrewModal,
+  type GuidedBrewResult,
+} from "@/components/guided-brew-modal";
 import { MethodPicker } from "@/components/method-picker";
 import { SavedRecipesSlider } from "@/components/saved-recipes-slider";
 import Link from "next/link";
@@ -26,6 +30,7 @@ import {
   filterMatchingRecipesForDraft,
   type SavedRecipe,
 } from "@/lib/favorite-recipes";
+import { hasGuidedRecipes } from "@/lib/guided-recipes";
 import {
   computeWaterFromRatio,
   formatPresetLabel,
@@ -104,6 +109,10 @@ export function BrewForm({
   );
   const [appliedRecipeId, setAppliedRecipeId] = useState<string | null>(
     initialAppliedRecipeId,
+  );
+  const [guidedOpen, setGuidedOpen] = useState(false);
+  const [guidedAppliedLabel, setGuidedAppliedLabel] = useState<string | null>(
+    null,
   );
 
   const initialRatio = computeRatio(
@@ -250,7 +259,23 @@ export function BrewForm({
     if (nextRatio != null) setRatioText(formatRatioInput(nextRatio));
   }
 
+  function applyGuidedResult(result: GuidedBrewResult) {
+    setDose(String(result.doseG));
+    setWater(String(result.waterG));
+    const nextRatio = computeRatio(result.doseG, result.waterG);
+    if (nextRatio != null) {
+      setRatioText(formatRatioInput(nextRatio));
+      setSyncMode("ratio");
+      setRatioCustomized(true);
+    }
+    setWaterTemp(String(result.waterTempC));
+    setTimeMinutes(String(Math.floor(result.totalTimeSeconds / 60)));
+    setTimeSeconds(String(result.totalTimeSeconds % 60));
+    setGuidedAppliedLabel(result.recipeName);
+  }
+
   return (
+    <>
     <form action={formAction} className="flex flex-col gap-5">
       {isEdit && <input type="hidden" name="id" value={brew.id} />}
 
@@ -261,6 +286,31 @@ export function BrewForm({
           initialFavorites={resolvedFavorites}
           preserveNonFavoriteSelection={isEdit}
         />
+
+        {!isEdit && hasGuidedRecipes(method) && (
+          <button
+            type="button"
+            onClick={() => setGuidedOpen(true)}
+            className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-tint/70 px-3.5 py-2.5 text-left transition-all hover:border-primary/40 hover:bg-tint active:scale-[0.99]"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface text-primary shadow-2xs">
+                <Timer className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-semibold text-primary">
+                  Preparación guiada · {hint.name}
+                </span>
+                <span className="block truncate text-[11px] text-primary/75">
+                  {guidedAppliedLabel
+                    ? `Aplicada: ${guidedAppliedLabel} · tocar para repetir`
+                    : "Temporizador paso a paso (Clásica, Switch, 4:6, Rápida)"}
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+          </button>
+        )}
 
         <Field label="Café" htmlFor="coffee_id" hint="Opcional — elige de tu biblioteca.">
           <Select
@@ -565,5 +615,18 @@ export function BrewForm({
         </div>
       </div>
     </form>
+
+    {guidedOpen && (
+      <GuidedBrewModal
+        open={guidedOpen}
+        method={method}
+        initialDose={Number(dose) > 0 ? Number(dose) : null}
+        initialWater={Number(water) > 0 ? Number(water) : null}
+        initialTemp={Number(waterTemp) > 0 ? Number(waterTemp) : null}
+        onClose={() => setGuidedOpen(false)}
+        onApply={applyGuidedResult}
+      />
+    )}
+    </>
   );
 }
