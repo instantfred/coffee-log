@@ -18,11 +18,17 @@ function matchesInviteCode(provided: string, expected: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-async function resolveCallbackUrl(): Promise<string | undefined> {
+async function resolveCallbackUrl(nextPath?: string): Promise<string | undefined> {
+  const buildUrl = (base: string) => {
+    const url = new URL("/auth/callback", base);
+    if (nextPath) url.searchParams.set("next", nextPath);
+    return url.toString();
+  };
+
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (configured) {
     try {
-      return new URL("/auth/callback", configured).toString();
+      return buildUrl(configured);
     } catch {
       // Fall back to request headers below if misconfigured.
     }
@@ -33,7 +39,7 @@ async function resolveCallbackUrl(): Promise<string | undefined> {
     try {
       const parsed = new URL(origin);
       if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-        return new URL("/auth/callback", parsed.origin).toString();
+        return buildUrl(parsed.origin);
       }
     } catch {
       return undefined;
@@ -139,6 +145,101 @@ export async function signUp(
     message:
       "Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión.",
   };
+}
+
+export async function requestPasswordReset(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim();
+
+  if (!email) return { error: "Ingresa tu correo electrónico." };
+  if (
+    email.length > MAX_EMAIL_LENGTH ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    return { error: "Ingresa un correo válido." };
+  }
+
+  const supabase = await createClient();
+  const redirectTo = await resolveCallbackUrl("/reset-password");
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    email,
+    redirectTo ? { redirectTo } : undefined,
+  );
+
+  if (error && (error.status === 429 || /rate limit/i.test(error.message))) {
+    return {
+      error: "Demasiados intentos. Espera unos minutos e intenta de nuevo.",
+    };
+  }
+
+  // Always return a neutral message to prevent email enumeration.
+  return {
+    message:
+      "Si existe una cuenta asociada a ese correo, recibirás un enlace para restablecer tu contraseña.",
+  };
+}
+
+export async function updatePassword(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirm_password") ?? "");
+
+  if (!password || !confirmPassword) {
+    return { error: "Ingresa y confirma tu nueva contraseña." };
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      error: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
+    };
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return { error: "La contraseña es demasiado larga." };
+  }
+  if (password !== confirmPassword) {
+    return { error: "Las contraseñas no coinciden." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login?error=recovery");
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error) {
+    if (error.status === 429 || /rate limit/i.test(error.message)) {
+      return {
+        error: "Demasiados intentos. Espera unos minutos e intenta de nuevo.",
+      };
+    }
+    if (error.code === "same_password") {
+      return {
+        error: "La nueva contraseña debe ser diferente a la anterior.",
+      };
+    }
+    if (error.code === "weak_password") {
+      return {
+        error: `Elige una contraseña más segura (mínimo ${MIN_PASSWORD_LENGTH} caracteres).`,
+      };
+    }
+    return {
+      error:
+        "No se pudo actualizar la contraseña. Solicita un nuevo enlace e intenta de nuevo.",
+    };
+  }
+
+  // Revoke all active sessions so any compromised device is signed out.
+  await supabase.auth.signOut({ scope: "global" });
+  revalidatePath("/", "layout");
+  redirect("/login?reset=success");
 }
 
 export async function signOut() {

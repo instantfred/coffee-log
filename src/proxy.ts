@@ -37,12 +37,18 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  const isAuthRoute = pathname.startsWith("/login") || pathname.startsWith("/signup");
+  const isAuthRoute =
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/signup") ||
+    pathname.startsWith("/forgot-password");
 
   // Not signed in and trying to reach the app → send to login.
   if (!user && !isAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    if (pathname.startsWith("/reset-password")) {
+      url.searchParams.set("error", "recovery");
+    }
     return NextResponse.redirect(url);
   }
 

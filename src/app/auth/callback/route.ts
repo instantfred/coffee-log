@@ -24,7 +24,12 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const rawType = searchParams.get("type") as EmailOtpType | null;
-  const nextPath = safeRedirectPath(searchParams.get("next"));
+  const rawNext = searchParams.get("next");
+  const isRecovery =
+    rawType === "recovery" || rawNext === "/reset-password";
+  const nextPath = safeRedirectPath(
+    rawNext ?? (rawType === "recovery" ? "/reset-password" : null),
+  );
 
   const supabase = await createClient();
 
@@ -43,5 +48,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(new URL("/login?error=confirmation", request.url));
+  const errorCode = isRecovery ? "recovery" : "confirmation";
+  return NextResponse.redirect(new URL(`/login?error=${errorCode}`, request.url));
 }

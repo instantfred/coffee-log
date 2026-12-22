@@ -206,6 +206,124 @@ test("signUp enforces invite code when SIGNUP_INVITE_CODE is configured, 8-char 
   }
 });
 
+test("requestPasswordReset prevents email enumeration, uses NEXT_PUBLIC_SITE_URL callback, and surfaces rate limits", async () => {
+  let resetError = null;
+  let capturedRedirectTo = null;
+  const db = {
+    auth: {
+      resetPasswordForEmail: async (_email, opts) => {
+        capturedRedirectTo = opts?.redirectTo ?? null;
+        return { error: resetError };
+      },
+    },
+  };
+
+  const authActions = load("src/app/auth/actions.ts", {
+    "@/lib/supabase/server": { createClient: async () => db },
+    "next/cache": { revalidatePath() {} },
+    "next/headers": { headers: async () => new Map([["origin", "https://evil.example.com"]]) },
+    "next/navigation": { redirect(url) { throw new Error(`redirect:${url}`); } },
+  });
+
+  const prevSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  try {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://coffee.example.com";
+
+    // Invalid email rejected before hitting Supabase
+    const invalid = await authActions.requestPasswordReset({}, makeForm({ email: "not-an-email" }));
+    assert.ok(invalid.error);
+    assert.equal(capturedRedirectTo, null);
+
+    // Non-existent user / raw Supabase error is masked behind neutral message (anti-enumeration)
+    resetError = { message: "User not found", status: 400 };
+    const masked = await authActions.requestPasswordReset(
+      {},
+      makeForm({ email: "nobody@example.com" }),
+    );
+    assert.equal(masked.error, undefined);
+    assert.match(masked.message, /Si existe una cuenta/);
+    assert.equal(
+      capturedRedirectTo,
+      "https://coffee.example.com/auth/callback?next=%2Freset-password",
+    );
+
+    // Rate limit surfaces generic cooldown message
+    resetError = { message: "Email rate limit exceeded", status: 429 };
+    const limited = await authActions.requestPasswordReset(
+      {},
+      makeForm({ email: "a@b.com" }),
+    );
+    assert.match(limited.error, /Demasiados intentos/);
+  } finally {
+    if (prevSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = prevSiteUrl;
+  }
+});
+
+test("updatePassword requires recovery session, validates password rules, and revokes global sessions on success", async () => {
+  let currentUser = null;
+  let updateError = null;
+  let signOutScope = null;
+  const db = {
+    auth: {
+      getUser: async () => ({ data: { user: currentUser } }),
+      updateUser: async () => ({ error: updateError }),
+      signOut: async (opts) => {
+        signOutScope = opts?.scope ?? "default";
+      },
+    },
+  };
+
+  const authActions = load("src/app/auth/actions.ts", {
+    "@/lib/supabase/server": { createClient: async () => db },
+    "next/cache": { revalidatePath() {} },
+    "next/headers": { headers: async () => new Map() },
+    "next/navigation": { redirect(url) { throw new Error(`redirect:${url}`); } },
+  });
+
+  // Short password & mismatch rejected before touching Supabase
+  const shortPass = await authActions.updatePassword(
+    {},
+    makeForm({ password: "123", confirm_password: "123" }),
+  );
+  assert.match(shortPass.error, /8 caracteres/);
+
+  const mismatch = await authActions.updatePassword(
+    {},
+    makeForm({ password: "password123", confirm_password: "password456" }),
+  );
+  assert.match(mismatch.error, /no coinciden/);
+
+  // Unauthenticated call redirects to /login?error=recovery
+  await assert.rejects(
+    authActions.updatePassword(
+      {},
+      makeForm({ password: "password123", confirm_password: "password123" }),
+    ),
+    /redirect:\/login\?error=recovery/,
+  );
+
+  // Authenticated call masks raw errors
+  currentUser = { id: "user-1" };
+  updateError = { message: "internal db error", status: 500 };
+  const maskedErr = await authActions.updatePassword(
+    {},
+    makeForm({ password: "password123", confirm_password: "password123" }),
+  );
+  assert.equal(maskedErr.error.includes("internal db error"), false);
+
+  // Authenticated success revokes all sessions and redirects to /login?reset=success
+  updateError = null;
+  await assert.rejects(
+    authActions.updatePassword(
+      {},
+      makeForm({ password: "new-strong-password", confirm_password: "new-strong-password" }),
+    ),
+    /redirect:\/login\?reset=success/,
+  );
+  assert.equal(signOutScope, "global");
+});
+
 test("service worker bumps cache version to v3 and never caches navigate HTML responses", () => {
   const swSource = fs.readFileSync(path.join(testDirectory, "..", "public/sw.js"), "utf8");
   assert.match(swSource, /const CACHE = "coffee-log-v3"/);
