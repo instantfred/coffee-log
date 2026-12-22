@@ -81,9 +81,7 @@ export default async function HomePage() {
     <>
       <header className="mb-6 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="gradient-coffee flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-primary-foreground shadow-[var(--shadow-soft)]">
-            <Logo className="h-5 w-5" />
-          </div>
+          <Logo className="h-10 w-10 shrink-0 rounded-[0.65rem] shadow-[var(--shadow-soft)]" />
           <div className="min-w-0">
             <h1 className="font-display truncate text-[26px] font-medium leading-none tracking-tight">
               Coffee Log

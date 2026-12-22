@@ -45,6 +45,9 @@
   --dock-bg: rgba(255, 252, 247, 0.86);
   --dock-border: rgba(122, 74, 38, 0.16);
   --dock-shadow: 0 14px 34px -10px rgba(38, 24, 16, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --brand-olive: #59613e;
+  --brand-olive-soft: rgba(89, 97, 62, 0.1);
+  --brand-olive-border: rgba(89, 97, 62, 0.28);
 }
 
 /* Cold Brew — dark specialty coffee theme inspired by cold extraction over amber light */
@@ -86,6 +89,9 @@
   --dock-bg: rgba(29, 22, 19, 0.88);
   --dock-border: rgba(226, 180, 135, 0.18);
   --dock-shadow: 0 18px 38px -10px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 236, 216, 0.08);
+  --brand-olive: #7c8757;
+  --brand-olive-soft: rgba(124, 135, 87, 0.15);
+  --brand-olive-border: rgba(162, 174, 121, 0.28);
 }
 
 @layer base {
@@ -402,4 +408,95 @@
 }
 .ritual-cta svg {
   transition: transform 180ms ease;
+}
+
+/* Auth editorial showcase & warm olive invitation card */
+.auth-showcase {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 95% 8%, rgba(196, 126, 84, 0.34) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 55% at 10% 95%, rgba(89, 97, 62, 0.36) 0%, transparent 60%),
+    linear-gradient(145deg, #4b2e21 0%, #2b1a14 54%, #1d120e 100%);
+}
+:root[data-theme="cold-brew"] .auth-showcase {
+  background:
+    radial-gradient(ellipse 80% 60% at 92% 10%, rgba(218, 134, 76, 0.24) 0%, transparent 58%),
+    radial-gradient(ellipse 65% 55% at 12% 92%, rgba(89, 97, 62, 0.28) 0%, transparent 58%),
+    linear-gradient(145deg, #2b1b14 0%, #1a110e 58%, #110b09 100%);
+}
+.auth-showcase::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  border: 1px solid rgba(247, 222, 191, 0.13);
+  border-radius: 50%;
+  right: -75px;
+  top: -85px;
+  box-shadow: 0 0 0 42px rgba(247, 222, 191, 0.03), 0 0 0 84px rgba(247, 222, 191, 0.02);
+}
+.auth-showcase::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+.auth-float-card {
+  transform: rotate(-1.6deg);
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms ease;
+}
+.auth-float-pill {
+  transform: rotate(2deg);
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .auth-float-card:hover {
+    transform: rotate(0deg) translateY(-3px);
+  }
+  .auth-float-card:hover + .auth-float-pill,
+  .auth-float-pill:hover {
+    transform: rotate(0.5deg) translateY(-2px);
+  }
+}
+
+.auth-invite-card {
+  background-color: var(--brand-olive-soft);
+  border: 1px solid var(--brand-olive-border);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+.auth-invite-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-olive);
+}
+.auth-invite-card:active {
+  transform: scale(0.985);
+}
+.auth-invite-card:focus-visible {
+  outline: 2px solid var(--brand-olive);
+  outline-offset: 3px;
+}
+.auth-invite-card svg.auth-invite-arrow {
+  transition: transform 180ms ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .auth-invite-card:hover svg.auth-invite-arrow {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-float-card,
+  .auth-float-pill,
+  .auth-invite-card:hover,
+  .auth-invite-card:active {
+    transform: none;
+  }
 }
